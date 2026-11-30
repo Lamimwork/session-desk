@@ -5,7 +5,7 @@ import { encodeProjectDir } from "./pathEncoder";
 import { listSessions, TitleCache } from "./sessionScanner";
 import { PinStore } from "./pinStore";
 import { NameStore } from "./nameStore";
-import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, GroupEmojiStore, GroupColorStore } from "./sessionStores";
+import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, GroupEmojiStore, GroupColorStore, GroupOrderStore } from "./sessionStores";
 import type { SessionStores } from "./sessionStores";
 import { SessionsTreeProvider } from "./treeProvider";
 import { registerCommands } from "./commands";
@@ -40,6 +40,7 @@ export function activate(context: vscode.ExtensionContext): void {
     unread: new UnreadStore(context.globalState),
     groupEmojis: new GroupEmojiStore(context.globalState),
     groupColors: new GroupColorStore(context.globalState),
+    groupOrder: new GroupOrderStore(context.globalState),
   };
   const load = () => (dir ? listSessions(dir) : Promise.resolve([]));
   const titles = new TitleCache();

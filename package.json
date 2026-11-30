@@ -39,6 +39,11 @@
           "default": true,
           "description": "Show the \"Closed\" sub-section inside each group. When off, closed sessions stay reachable through Search and History."
         },
+        "sessionDesk.groupSessionPrompt": {
+          "type": "string",
+          "default": "/rename {group}",
+          "description": "Prompt typed into the new Claude Code session opened by a group's \"New Session in Group\" button. {group} becomes the group's name."
+        },
         "sessionDesk.fadeIdleAfterMinutes": {
           "type": "number",
           "default": 10,
@@ -85,7 +90,11 @@
       { "command": "sessionDesk.view.showClosed", "title": "Show Closed Sessions", "category": "Session Desk" },
       { "command": "sessionDesk.sessions.markAllRead", "title": "Mark All as Read", "category": "Session Desk", "icon": "$(check-all)" },
       { "command": "sessionDesk.groups.setEmoji", "title": "Set Group Emoji", "category": "Session Desk", "icon": "$(smiley)" },
-      { "command": "sessionDesk.groups.setColor", "title": "Set Group Color", "category": "Session Desk", "icon": "$(symbol-color)" }
+      { "command": "sessionDesk.groups.setColor", "title": "Set Group Color", "category": "Session Desk", "icon": "$(symbol-color)" },
+      { "command": "sessionDesk.groups.rename", "title": "Rename Group", "category": "Session Desk", "icon": "$(edit)" },
+      { "command": "sessionDesk.groups.newSession", "title": "New Session in Group", "category": "Session Desk", "icon": "$(comment-discussion)" },
+      { "command": "sessionDesk.groups.moveUp", "title": "Move Group Up", "category": "Session Desk", "icon": "$(arrow-up)" },
+      { "command": "sessionDesk.groups.moveDown", "title": "Move Group Down", "category": "Session Desk", "icon": "$(arrow-down)" }
     ],
     "menus": {
       "commandPalette": [
@@ -106,7 +115,11 @@
         { "command": "sessionDesk.sessions.unarchive", "when": "false" },
         { "command": "sessionDesk.sessions.markRead", "when": "false" },
         { "command": "sessionDesk.groups.setEmoji", "when": "false" },
-        { "command": "sessionDesk.groups.setColor", "when": "false" }
+        { "command": "sessionDesk.groups.setColor", "when": "false" },
+        { "command": "sessionDesk.groups.rename", "when": "false" },
+        { "command": "sessionDesk.groups.newSession", "when": "false" },
+        { "command": "sessionDesk.groups.moveUp", "when": "false" },
+        { "command": "sessionDesk.groups.moveDown", "when": "false" }
       ],
       "view/title": [
         { "command": "sessionDesk.sessions.new", "when": "view == sessionDesk.sessions", "group": "navigation@0" },
@@ -133,7 +146,12 @@
         { "command": "sessionDesk.groups.setEmoji", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "2_customize@1" },
         { "command": "sessionDesk.groups.setColor", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "2_customize@2" },
         { "command": "sessionDesk.sessions.copyId", "when": "view == sessionDesk.sessions && viewItem =~ /Session$/", "group": "5_copy" },
-        { "command": "sessionDesk.sessions.copyPath", "when": "view == sessionDesk.sessions && viewItem =~ /Session$/", "group": "5_copy" }
+        { "command": "sessionDesk.sessions.copyPath", "when": "view == sessionDesk.sessions && viewItem =~ /Session$/", "group": "5_copy" },
+        { "command": "sessionDesk.groups.newSession", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "inline@0" },
+        { "command": "sessionDesk.groups.rename", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "inline@1" },
+        { "command": "sessionDesk.groups.rename", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "1_rename" },
+        { "command": "sessionDesk.groups.moveUp", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "3_order@1" },
+        { "command": "sessionDesk.groups.moveDown", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "3_order@2" }
       ]
     }
   },

@@ -22,7 +22,7 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 - 🏷️ **Real names**: each session shows the title Claude Code gave it, or the one you set.
 
 **Keep it organized**
-- 📁 **Groups** with their own emoji and color. Drag a session onto a group to move it.
+- 📁 **Groups** with their own emoji and color. Drag a session onto a group to move it; rename a group, or drag a group header to reorder the groups.
 - 📂 **Open and closed apart**: each group lists its open sessions first; closed ones wait in a collapsed "Closed" section.
 - 📌 **Pin** the sessions you always come back to.
 - 🗄️ **Archive** a session, or everything older than a date in one go. Archived sessions keep their name, group and color.

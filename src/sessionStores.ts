@@ -28,6 +28,13 @@ export class GroupColorStore extends KeyedStore {
   constructor(memento: MementoLike) { super(memento, "groupColors"); }
 }
 
+/** The user-chosen order of custom groups (group names, top to bottom). */
+export class GroupOrderStore {
+  constructor(private readonly memento: MementoLike) {}
+  list(): string[] { return this.memento.get<string[]>("groupOrder", []); }
+  async set(order: string[]): Promise<void> { await this.memento.update("groupOrder", order); }
+}
+
 /** All per-session stores, passed together to the tree and commands. */
 export interface SessionStores {
   pins: PinStore;
@@ -39,4 +46,5 @@ export interface SessionStores {
   unread: UnreadStore;
   groupEmojis: GroupEmojiStore;
   groupColors: GroupColorStore;
+  groupOrder: GroupOrderStore;
 }

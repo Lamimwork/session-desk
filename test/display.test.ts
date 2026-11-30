@@ -3,7 +3,7 @@ import { displayName } from "../src/display";
 import { sessionLabel, groupLabel } from "../src/display";
 import { NameStore } from "../src/nameStore";
 import { PinStore } from "../src/pinStore";
-import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, GroupEmojiStore, GroupColorStore } from "../src/sessionStores";
+import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, GroupEmojiStore, GroupColorStore, GroupOrderStore } from "../src/sessionStores";
 import type { SessionStores } from "../src/sessionStores";
 import type { MementoLike, SessionMeta } from "../src/types";
 
@@ -44,6 +44,7 @@ function makeStores(): SessionStores {
     unread: new UnreadStore(m),
     groupEmojis: new GroupEmojiStore(m),
     groupColors: new GroupColorStore(m),
+    groupOrder: new GroupOrderStore(m),
   };
 }
 

@@ -6,6 +6,7 @@ import type { SessionStores } from "./sessionStores";
 import { SessionsTreeProvider } from "./treeProvider";
 import { staleSessions } from "./sessionsModel";
 import { GROUP_COLORS } from "./decorations";
+import { moveGroupBy, renameInAssignments, renameKey, renameInOrder } from "./groupOrder";
 
 const OFFICIAL_OPEN = "claude-vscode.editor.open";
 const OFFICIAL_NEW = "claude-vscode.newConversation";
@@ -22,6 +23,17 @@ export async function openNewSession(): Promise<void> {
         "Could not start a new session. Make sure the official Claude Code extension is installed and enabled.",
       );
     }
+  }
+}
+
+/** Start a new Claude Code session with a prompt already typed in (the official command's 2nd argument). */
+export async function openNewSessionWithPrompt(prompt: string): Promise<void> {
+  try {
+    await vscode.commands.executeCommand(OFFICIAL_OPEN, undefined, prompt, vscode.ViewColumn.Active);
+  } catch {
+    void vscode.window.showErrorMessage(
+      "Could not start a new session. Make sure the official Claude Code extension is installed and enabled.",
+    );
   }
 }
 
@@ -226,6 +238,48 @@ export function registerCommands(
       if (!pick) return;
       await stores.groupColors.set(node.label, pick.value);
       refresh();
+    }),
+    vscode.commands.registerCommand("sessionDesk.groups.rename", async (node: { key?: string; label?: string }) => {
+      if (!node?.key?.startsWith("group:") || !node.label) return;
+      const from = node.label;
+      const input = await vscode.window.showInputBox({
+        value: from,
+        prompt: `Rename group "${from}"`,
+        ignoreFocusOut: true,
+        validateInput: (v) => (v.trim() === "" ? "The group needs a name" : undefined),
+      });
+      if (input === undefined) return;
+      const to = input.trim();
+      if (to === "" || to === from) return;
+      const existing = new Set(Object.values(stores.groups.all()));
+      if (existing.has(to)) {
+        const MERGE = "Merge";
+        const ok = await vscode.window.showWarningMessage(
+          `A group named "${to}" already exists. Move the sessions of "${from}" into it?`,
+          { modal: true },
+          MERGE,
+        );
+        if (ok !== MERGE) return;
+      }
+      await stores.groups.replaceAll(renameInAssignments(stores.groups.all(), from, to));
+      await stores.groupEmojis.replaceAll(renameKey(stores.groupEmojis.all(), from, to));
+      await stores.groupColors.replaceAll(renameKey(stores.groupColors.all(), from, to));
+      await stores.groupOrder.set(renameInOrder(stores.groupOrder.list(), from, to));
+      provider.renameGroupKey(from, to);
+      refresh();
+    }),
+    vscode.commands.registerCommand("sessionDesk.groups.newSession", async (node: { key?: string; label?: string }) => {
+      if (!node?.key?.startsWith("group:") || !node.label) return;
+      const template = vscode.workspace.getConfiguration("sessionDesk").get<string>("groupSessionPrompt", "/rename {group}");
+      await openNewSessionWithPrompt(template.split("{group}").join(node.label));
+    }),
+    vscode.commands.registerCommand("sessionDesk.groups.moveUp", async (node: { key?: string; label?: string }) => {
+      if (!node?.key?.startsWith("group:") || !node.label) return;
+      await provider.saveGroupOrder(moveGroupBy(await provider.visibleGroups(), node.label, -1));
+    }),
+    vscode.commands.registerCommand("sessionDesk.groups.moveDown", async (node: { key?: string; label?: string }) => {
+      if (!node?.key?.startsWith("group:") || !node.label) return;
+      await provider.saveGroupOrder(moveGroupBy(await provider.visibleGroups(), node.label, 1));
     }),
     vscode.commands.registerCommand("sessionDesk.sessions.archiveOld", async () => {
       const CUSTOM = "Custom…";

@@ -8,6 +8,7 @@ import { sessionUri, groupUri, closedSectionUri } from "./decorations";
 import type { SessionStores } from "./sessionStores";
 import { resolveDropAction, type DropTarget } from "./dropLogic";
 import type { LiveStatus } from "./liveStatus";
+import { sortGroups, moveGroupTo } from "./groupOrder";
 
 const LIVE_ICON: Record<LiveStatus["state"], vscode.ThemeIcon> = {
   working: new vscode.ThemeIcon("loading~spin", new vscode.ThemeColor("charts.green")),
@@ -21,6 +22,8 @@ const LIVE_LABEL: Record<LiveStatus["state"], string> = {
 };
 
 const DND_MIME = "application/vnd.code.tree.sessionDesk";
+/** Dragging a custom group header reorders the groups. */
+const GROUP_DND_MIME = "application/vnd.code.tree.sessionDesk.group";
 
 type Node =
   | { kind: "group"; key: string; label: string; children: SessionMeta[]; closed?: SessionMeta[]; dated?: boolean }
@@ -33,8 +36,8 @@ export class SessionsTreeProvider
   private readonly _onDidChange = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this._onDidChange.event;
 
-  readonly dragMimeTypes = [DND_MIME];
-  readonly dropMimeTypes = [DND_MIME];
+  readonly dragMimeTypes = [DND_MIME, GROUP_DND_MIME];
+  readonly dropMimeTypes = [DND_MIME, GROUP_DND_MIME];
 
   /** Remembered per-group expand/collapse state (by group key). */
   private readonly expansion = new Map<string, boolean>();
@@ -54,7 +57,37 @@ export class SessionsTreeProvider
     this.expansion.set(key, expanded);
   }
 
+  /** Keep a group's expand/collapse state when it is renamed. */
+  renameGroupKey(from: string, to: string): void {
+    const v = this.expansion.get(`group:${from}`);
+    if (v !== undefined) this.expansion.set(`group:${to}`, v);
+  }
+
+  /** Custom groups of this workspace as shown in the tree, top to bottom. */
+  async visibleGroups(): Promise<string[]> {
+    const pinned = new Set(this.stores.pins.list());
+    const archived = new Set(this.stores.archive.list());
+    const names = new Set<string>();
+    for (const s of await this.load()) {
+      if (pinned.has(s.sessionId) || archived.has(s.sessionId)) continue;
+      const g = this.stores.groups.get(s.sessionId);
+      if (g) names.add(g);
+    }
+    return sortGroups([...names], this.stores.groupOrder.list());
+  }
+
+  /** Save a new order for the shown groups, keeping other workspaces' groups in the saved list. */
+  async saveGroupOrder(shown: string[]): Promise<void> {
+    const rest = this.stores.groupOrder.list().filter((n) => !shown.includes(n));
+    await this.stores.groupOrder.set([...shown, ...rest]);
+    this.refresh();
+  }
+
   handleDrag(source: readonly Node[], dataTransfer: vscode.DataTransfer): void {
+    const groupNames = source
+      .filter((n): n is Extract<Node, { kind: "group" }> => n.kind === "group" && n.key.startsWith("group:"))
+      .map((n) => n.label);
+    if (groupNames.length > 0) dataTransfer.set(GROUP_DND_MIME, new vscode.DataTransferItem(JSON.stringify(groupNames)));
     const ids = source
       .filter((n): n is Extract<Node, { kind: "session" }> => n.kind === "session")
       .map((n) => n.meta.sessionId);
@@ -62,6 +95,20 @@ export class SessionsTreeProvider
   }
 
   async handleDrop(target: Node | undefined, dataTransfer: vscode.DataTransfer): Promise<void> {
+    const groupItem = dataTransfer.get(GROUP_DND_MIME);
+    if (groupItem) {
+      // A group dropped on another group (or on its Closed section, or a session in it) takes that group's place.
+      const targetGroup =
+        target?.kind === "group" && target.key.startsWith("group:") ? target.key.slice("group:".length)
+          : target?.kind === "group" && target.key.startsWith("closed:") ? target.key.slice("closed:".length)
+          : target?.kind === "session" ? this.stores.groups.get(target.meta.sessionId)
+            : undefined;
+      let names: unknown;
+      try { names = JSON.parse(await groupItem.asString()); } catch { return; }
+      if (!targetGroup || !Array.isArray(names) || typeof names[0] !== "string") return;
+      await this.saveGroupOrder(moveGroupTo(await this.visibleGroups(), names[0], targetGroup));
+      return;
+    }
     const item = dataTransfer.get(DND_MIME);
     if (!item) return;
     let ids: unknown;
@@ -166,10 +213,10 @@ export class SessionsTreeProvider
     const live = this.liveStatuses();
     if (!live) {
       // No live registry: open and closed can't be told apart, keep the original layout.
-      return buildGroups(sessions, pinned, this.now(), groupOf, archived)
+      return buildGroups(sessions, pinned, this.now(), groupOf, archived, this.stores.groupOrder.list())
         .map((g) => ({ kind: "group", key: g.key, label: g.label, children: g.items }));
     }
-    return buildSections(sessions, pinned, (id) => live.has(id), groupOf, archived)
+    return buildSections(sessions, pinned, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list())
       .map((g) => ({
         kind: "group",
         key: g.key,

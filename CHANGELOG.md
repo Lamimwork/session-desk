@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Rename Group**: pencil icon on a custom group's header (also in its right-click menu). Sessions, emoji, color and position follow the new name. Renaming to the name of another group offers to merge the two.
+- **Reorder groups**: drag a group header onto another group to take its place, or right-click → **Move Group Up** / **Move Group Down**. The order is saved; new groups appear after the ordered ones, alphabetically.
+
 - **Hide Closed Sessions** / **Show Closed Sessions** in the view's "…" menu (setting `sessionDesk.showClosed`): hides the "Closed" sub-section inside each group. Closed sessions stay in Search and History.
 - More colors: groups gain Pink, Magenta, Teal, Cyan, Lime, Gold, Brown, Indigo and Gray (contributed theme colors, overridable by themes); sessions gain Black, White, Pink, Light Blue and Gray markers.
 - Pinned sessions are never faded, whether idle or closed.

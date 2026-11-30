@@ -1,4 +1,5 @@
 import type { SessionMeta, SessionGroup } from "./types";
+import { sortGroups } from "./groupOrder";
 
 export type DateBucket = "today" | "yesterday" | "prev7" | "prev30" | "older";
 
@@ -27,7 +28,7 @@ const DATE_GROUPS: { key: DateBucket; label: string }[] = [
  * Build an ordered list of groups. Archived sessions are removed from the normal
  * groups and collected into a trailing "Archived" group. Pinned sessions come first
  * (if any) and never appear elsewhere. If any non-pinned session has a custom group,
- * switch to group mode (custom groups alphabetically, then Ungrouped); otherwise use
+ * switch to group mode (custom groups in the user's order, then Ungrouped); otherwise use
  * date buckets. Items within every group are mtime-descending.
  */
 export function buildGroups(
@@ -36,6 +37,7 @@ export function buildGroups(
   nowMs: number,
   groupOf: (sessionId: string) => string | undefined = () => undefined,
   archived: Set<string> = new Set<string>(),
+  groupOrder: string[] = [],
 ): SessionGroup[] {
   const sorted = [...sessions].sort((a, b) => b.mtimeMs - a.mtimeMs);
   const live = sorted.filter((s) => !archived.has(s.sessionId));
@@ -47,7 +49,7 @@ export function buildGroups(
   const rest = live.filter((s) => !pinned.has(s.sessionId));
 
   if (rest.some((s) => groupOf(s.sessionId))) {
-    const names = [...new Set(rest.map((s) => groupOf(s.sessionId)).filter((g): g is string => !!g))].sort();
+    const names = sortGroups([...new Set(rest.map((s) => groupOf(s.sessionId)).filter((g): g is string => !!g))], groupOrder);
     for (const name of names) {
       const items = rest.filter((s) => groupOf(s.sessionId) === name);
       if (items.length > 0) groups.push({ key: `group:${name}`, label: name, items });
@@ -87,7 +89,7 @@ export interface Section extends SessionGroup {
  * Build the tree when Claude Code's live registry is available, so open and
  * closed sessions can be told apart:
  * - Pinned (open or closed), first;
- * - each custom group (alphabetical) with its open sessions, closed ones in `closed`;
+ * - each custom group (in the user's order, new ones alphabetically) with its open sessions, closed ones in `closed`;
  * - Ungrouped: open sessions with no group;
  * - History: closed sessions with no group;
  * - Archived, last.
@@ -99,6 +101,7 @@ export function buildSections(
   isOpen: (sessionId: string) => boolean,
   groupOf: (sessionId: string) => string | undefined = () => undefined,
   archived: Set<string> = new Set<string>(),
+  groupOrder: string[] = [],
 ): Section[] {
   const sorted = [...sessions].sort((a, b) => b.mtimeMs - a.mtimeMs);
   const live = sorted.filter((s) => !archived.has(s.sessionId));
@@ -108,7 +111,7 @@ export function buildSections(
   if (pinnedItems.length > 0) out.push({ key: "pinned", label: "Pinned", items: pinnedItems });
 
   const rest = live.filter((s) => !pinned.has(s.sessionId));
-  const names = [...new Set(rest.map((s) => groupOf(s.sessionId)).filter((g): g is string => !!g))].sort();
+  const names = sortGroups([...new Set(rest.map((s) => groupOf(s.sessionId)).filter((g): g is string => !!g))], groupOrder);
   for (const name of names) {
     const inGroup = rest.filter((s) => groupOf(s.sessionId) === name);
     out.push({

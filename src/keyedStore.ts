@@ -18,6 +18,10 @@ export class KeyedStore {
     if (trimmed === "") { await this.clear(id); return; }
     await this.memento.update(this.key, { ...this.map(), [id]: trimmed });
   }
+  /** Replace the whole map at once (used when a group is renamed). */
+  async replaceAll(next: Record<string, string>): Promise<void> {
+    await this.memento.update(this.key, next);
+  }
   async clear(id: string): Promise<void> {
     const next = { ...this.map() };
     delete next[id];
