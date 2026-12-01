@@ -1,6 +1,7 @@
 import type { SessionMeta } from "./types";
 import type { NameStore } from "./nameStore";
 import type { SessionStores } from "./sessionStores";
+import { leafName } from "./groupOrder";
 
 /** The name shown for a session: custom name, else auto title, else its id. */
 export function displayName(meta: SessionMeta, names: NameStore): string {
@@ -14,8 +15,9 @@ export function sessionLabel(meta: SessionMeta, stores: SessionStores): string {
   return prefix ? `${prefix} ${name}` : name;
 }
 
-/** Custom group header label: `[emoji] name`. */
-export function groupLabel(name: string, stores: SessionStores): string {
-  const emoji = stores.groupEmojis.get(name);
+/** Custom group header label: `[emoji] name`. A subgroup ("Parent/Child") shows only its own name. */
+export function groupLabel(path: string, stores: SessionStores): string {
+  const emoji = stores.groupEmojis.get(path);
+  const name = leafName(path);
   return emoji ? `${emoji} ${name}` : name;
 }

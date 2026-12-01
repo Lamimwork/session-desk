@@ -42,7 +42,7 @@
         "sessionDesk.groupSessionPrompt": {
           "type": "string",
           "default": "/rename {group}",
-          "description": "Prompt typed into the new Claude Code session opened by a group's \"New Session in Group\" button. {group} becomes the group's name."
+          "description": "Prompt typed into the new Claude Code session opened by a group's \"New Session in Group\" button. {group} becomes the group's name (a subgroup's own name, without its parent)."
         },
         "sessionDesk.fadeIdleAfterMinutes": {
           "type": "number",
@@ -94,7 +94,9 @@
       { "command": "sessionDesk.groups.rename", "title": "Rename Group", "category": "Session Desk", "icon": "$(edit)" },
       { "command": "sessionDesk.groups.newSession", "title": "New Session in Group", "category": "Session Desk", "icon": "$(comment-discussion)" },
       { "command": "sessionDesk.groups.moveUp", "title": "Move Group Up", "category": "Session Desk", "icon": "$(arrow-up)" },
-      { "command": "sessionDesk.groups.moveDown", "title": "Move Group Down", "category": "Session Desk", "icon": "$(arrow-down)" }
+      { "command": "sessionDesk.groups.moveDown", "title": "Move Group Down", "category": "Session Desk", "icon": "$(arrow-down)" },
+      { "command": "sessionDesk.groups.newSubgroup", "title": "New Subgroup…", "category": "Session Desk", "icon": "$(new-folder)" },
+      { "command": "sessionDesk.groups.moveInto", "title": "Move Group Into…", "category": "Session Desk", "icon": "$(folder-opened)" }
     ],
     "menus": {
       "commandPalette": [
@@ -119,7 +121,9 @@
         { "command": "sessionDesk.groups.rename", "when": "false" },
         { "command": "sessionDesk.groups.newSession", "when": "false" },
         { "command": "sessionDesk.groups.moveUp", "when": "false" },
-        { "command": "sessionDesk.groups.moveDown", "when": "false" }
+        { "command": "sessionDesk.groups.moveDown", "when": "false" },
+        { "command": "sessionDesk.groups.newSubgroup", "when": "false" },
+        { "command": "sessionDesk.groups.moveInto", "when": "false" }
       ],
       "view/title": [
         { "command": "sessionDesk.sessions.new", "when": "view == sessionDesk.sessions", "group": "navigation@0" },
@@ -151,7 +155,9 @@
         { "command": "sessionDesk.groups.rename", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "inline@1" },
         { "command": "sessionDesk.groups.rename", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "1_rename" },
         { "command": "sessionDesk.groups.moveUp", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "3_order@1" },
-        { "command": "sessionDesk.groups.moveDown", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "3_order@2" }
+        { "command": "sessionDesk.groups.moveDown", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "3_order@2" },
+        { "command": "sessionDesk.groups.newSubgroup", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "1_rename@2" },
+        { "command": "sessionDesk.groups.moveInto", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "3_order@3" }
       ]
     }
   },

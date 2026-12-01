@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import type { SessionMeta } from "./types";
-import { buildGroups, buildSections, byDate } from "./sessionsModel";
+import { buildGroups, buildSections, byDate, type Section } from "./sessionsModel";
 import { TitleCache } from "./sessionScanner";
 import { formatRelative } from "./relativeTime";
 import { sessionLabel, groupLabel } from "./display";
@@ -8,7 +8,7 @@ import { sessionUri, groupUri, closedSectionUri } from "./decorations";
 import type { SessionStores } from "./sessionStores";
 import { resolveDropAction, type DropTarget } from "./dropLogic";
 import type { LiveStatus } from "./liveStatus";
-import { sortGroups, moveGroupTo } from "./groupOrder";
+import { moveGroupTo, allPaths, siblingsOf, parentPath, isWithin, renamePath } from "./groupOrder";
 
 const LIVE_ICON: Record<LiveStatus["state"], vscode.ThemeIcon> = {
   working: new vscode.ThemeIcon("loading~spin", new vscode.ThemeColor("charts.green")),
@@ -26,7 +26,7 @@ const DND_MIME = "application/vnd.code.tree.sessionDesk";
 const GROUP_DND_MIME = "application/vnd.code.tree.sessionDesk.group";
 
 type Node =
-  | { kind: "group"; key: string; label: string; children: SessionMeta[]; closed?: SessionMeta[]; dated?: boolean }
+  | { kind: "group"; key: string; label: string; children: SessionMeta[]; closed?: SessionMeta[]; dated?: boolean; subgroups?: Section[] }
   | { kind: "session"; meta: SessionMeta; pinned: boolean; archived: boolean }
   | { kind: "empty"; label: string };
 
@@ -57,13 +57,16 @@ export class SessionsTreeProvider
     this.expansion.set(key, expanded);
   }
 
-  /** Keep a group's expand/collapse state when it is renamed. */
+  /** Keep the expand/collapse state of a renamed group and its subgroups. */
   renameGroupKey(from: string, to: string): void {
-    const v = this.expansion.get(`group:${from}`);
-    if (v !== undefined) this.expansion.set(`group:${to}`, v);
+    for (const [key, v] of [...this.expansion]) {
+      if (key.startsWith("group:") && isWithin(key.slice("group:".length), from)) {
+        this.expansion.set(`group:${renamePath(key.slice("group:".length), from, to)}`, v);
+      }
+    }
   }
 
-  /** Custom groups of this workspace as shown in the tree, top to bottom. */
+  /** Paths of the custom groups shown in this workspace, parents included (unordered). */
   async visibleGroups(): Promise<string[]> {
     const pinned = new Set(this.stores.pins.list());
     const archived = new Set(this.stores.archive.list());
@@ -73,10 +76,15 @@ export class SessionsTreeProvider
       const g = this.stores.groups.get(s.sessionId);
       if (g) names.add(g);
     }
-    return sortGroups([...names], this.stores.groupOrder.list());
+    return allPaths(names);
   }
 
-  /** Save a new order for the shown groups, keeping other workspaces' groups in the saved list. */
+  /** The groups shown next to `path` (same parent), top to bottom. */
+  async siblings(path: string): Promise<string[]> {
+    return siblingsOf(path, await this.visibleGroups(), this.stores.groupOrder.list());
+  }
+
+  /** Save a new order for some groups, keeping the other saved positions. */
   async saveGroupOrder(shown: string[]): Promise<void> {
     const rest = this.stores.groupOrder.list().filter((n) => !shown.includes(n));
     await this.stores.groupOrder.set([...shown, ...rest]);
@@ -106,7 +114,11 @@ export class SessionsTreeProvider
       let names: unknown;
       try { names = JSON.parse(await groupItem.asString()); } catch { return; }
       if (!targetGroup || !Array.isArray(names) || typeof names[0] !== "string") return;
-      await this.saveGroupOrder(moveGroupTo(await this.visibleGroups(), names[0], targetGroup));
+      // Only groups with the same parent swap places; a target inside a subgroup stands for that branch.
+      const moving: string = names[0];
+      const place = sameLevelTarget(moving, targetGroup);
+      if (place === undefined || place === moving) return;
+      await this.saveGroupOrder(moveGroupTo(await this.siblings(moving), moving, place));
       return;
     }
     const item = dataTransfer.get(DND_MIME);
@@ -141,17 +153,21 @@ export class SessionsTreeProvider
       const name = custom ? groupLabel(node.label, this.stores) : node.label;
       // A custom group's header counts its open sessions and its closed ones separately.
       const counts = vscode.workspace.getConfiguration("sessionDesk").get<boolean>("showGroupCounts", true);
-      const item = node.closed || !counts
+      // Counts include the sessions in subgroups.
+      const open = [...node.children, ...nestedOpen(node.subgroups)];
+      const closed = node.closed ? [...node.closed, ...nestedClosed(node.subgroups)] : undefined;
+      const item = closed || !counts
         ? new vscode.TreeItem(name, state)
-        : new vscode.TreeItem(`${name} (${node.children.length})`, state);
+        : new vscode.TreeItem(`${name} (${open.length})`, state);
       const parts: string[] = [];
-      if (node.closed && counts) parts.push(`${node.children.length} open · ${node.closed.length} closed`);
-      const unread = [...node.children, ...(node.closed ?? [])].filter((s) => this.stores.unread.has(s.sessionId)).length;
+      if (closed && counts) parts.push(`${open.length} open · ${closed.length} closed`);
+      const unread = [...open, ...(closed ?? [])].filter((s) => this.stores.unread.has(s.sessionId)).length;
       if (unread) parts.push(`${unread} unread`);
       if (parts.length) item.description = parts.join(" · ");
       item.id = node.key;
       item.contextValue = custom ? "customGroup" : "group";
       if (custom) {
+        item.tooltip = node.label;
         const color = this.stores.groupColors.get(node.label);
         item.iconPath = new vscode.ThemeIcon("folder", color ? new vscode.ThemeColor(color) : undefined);
         item.resourceUri = groupUri(node.label);
@@ -189,16 +205,18 @@ export class SessionsTreeProvider
         return byDate(node.children, this.now())
           .map((b) => ({ kind: "group", key: `${node.key}:${b.key}`, label: b.label, children: b.items }));
       }
+      // Subgroups first, like folders; then the group's own sessions.
+      const out: Node[] = (node.subgroups ?? []).map((g) => groupNode(g));
       // Titles are read only here, when a section is expanded.
       const children = await this.titles.fill(node.children);
       const pinnedSet = new Set(this.stores.pins.list());
       const archivedSet = new Set(this.stores.archive.list());
-      const out: Node[] = children.map((meta) => ({
+      out.push(...children.map((meta): Node => ({
         kind: "session",
         meta,
         pinned: pinnedSet.has(meta.sessionId),
         archived: archivedSet.has(meta.sessionId),
-      }));
+      })));
       const showClosed = vscode.workspace.getConfiguration("sessionDesk").get<boolean>("showClosed", true);
       if (showClosed && node.closed && node.closed.length > 0) {
         out.push({ kind: "group", key: `closed:${node.label}`, label: "Closed", children: node.closed });
@@ -214,16 +232,37 @@ export class SessionsTreeProvider
     if (!live) {
       // No live registry: open and closed can't be told apart, keep the original layout.
       return buildGroups(sessions, pinned, this.now(), groupOf, archived, this.stores.groupOrder.list())
-        .map((g) => ({ kind: "group", key: g.key, label: g.label, children: g.items }));
+        .map((g) => groupNode(g));
     }
     return buildSections(sessions, pinned, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list())
-      .map((g) => ({
-        kind: "group",
-        key: g.key,
-        label: g.label,
-        children: g.items,
-        closed: g.closed,
-        dated: g.key === "history" || g.key === "archived",
-      }));
+      .map((g) => groupNode(g));
   }
+}
+
+/** Where a group dragged onto `target` lands: the target's ancestor at the moving group's level, if any. */
+function sameLevelTarget(moving: string, target: string): string | undefined {
+  const parent = parentPath(moving);
+  let t: string | undefined = target;
+  while (t !== undefined && parentPath(t) !== parent) t = parentPath(t);
+  return t;
+}
+
+function groupNode(g: Section): Node {
+  return {
+    kind: "group",
+    key: g.key,
+    label: g.label,
+    children: g.items,
+    closed: g.closed,
+    subgroups: g.subgroups,
+    dated: g.key === "history" || g.key === "archived",
+  };
+}
+
+function nestedOpen(subgroups: Section[] | undefined): SessionMeta[] {
+  return (subgroups ?? []).flatMap((g) => [...g.items, ...nestedOpen(g.subgroups)]);
+}
+
+function nestedClosed(subgroups: Section[] | undefined): SessionMeta[] {
+  return (subgroups ?? []).flatMap((g) => [...(g.closed ?? []), ...nestedClosed(g.subgroups)]);
 }

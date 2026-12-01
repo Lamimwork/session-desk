@@ -6,7 +6,7 @@ import type { SessionStores } from "./sessionStores";
 import { SessionsTreeProvider } from "./treeProvider";
 import { staleSessions } from "./sessionsModel";
 import { GROUP_COLORS } from "./decorations";
-import { moveGroupBy, renameInAssignments, renameKey, renameInOrder } from "./groupOrder";
+import { moveGroupBy, renameInAssignments, renameKey, renameInOrder, normalizePath, leafName, parentPath, allPaths, isWithin, SEP } from "./groupOrder";
 
 const OFFICIAL_OPEN = "claude-vscode.editor.open";
 const OFFICIAL_NEW = "claude-vscode.newConversation";
@@ -63,6 +63,30 @@ export function registerCommands(
     for (const id of ids) await stores.unread.remove(id);
     onUnreadChange();
     refresh();
+  };
+  /** Move a group (and its subgroups) to a new path, asking first if that merges it into an existing group. */
+  const moveGroup = async (from: string, to: string): Promise<boolean> => {
+    if (to === "" || to === from) return false;
+    if (isWithin(to, from)) {
+      void vscode.window.showWarningMessage(`"${leafName(from)}" can't go inside itself or one of its subgroups.`);
+      return false;
+    }
+    if (allPaths(Object.values(stores.groups.all())).includes(to)) {
+      const MERGE = "Merge";
+      const ok = await vscode.window.showWarningMessage(
+        `A group "${to}" already exists. Move the sessions and subgroups of "${from}" into it?`,
+        { modal: true },
+        MERGE,
+      );
+      if (ok !== MERGE) return false;
+    }
+    await stores.groups.replaceAll(renameInAssignments(stores.groups.all(), from, to));
+    await stores.groupEmojis.replaceAll(renameKey(stores.groupEmojis.all(), from, to));
+    await stores.groupColors.replaceAll(renameKey(stores.groupColors.all(), from, to));
+    await stores.groupOrder.set(renameInOrder(stores.groupOrder.list(), from, to));
+    provider.renameGroupKey(from, to);
+    refresh();
+    return true;
   };
   const openAndTrack = async (id: string) => {
     await openSession(id);
@@ -164,7 +188,7 @@ export function registerCommands(
     vscode.commands.registerCommand("sessionDesk.sessions.setGroup", async (node: { meta?: { sessionId: string } }) => {
       if (!node?.meta) return;
       const id = node.meta.sessionId;
-      const existing = [...new Set(Object.values(stores.groups.all()))].sort();
+      const existing = allPaths(Object.values(stores.groups.all())).sort();
       type Pick = vscode.QuickPickItem & { action: "set" | "create" | "remove"; group?: string };
       const base: Pick[] = [
         ...existing.map((g): Pick => ({ label: g, action: "set", group: g })),
@@ -175,10 +199,10 @@ export function registerCommands(
       // never closes the list silently or drops the session in a near-match.
       const choice = await new Promise<Pick | undefined>((resolve) => {
         const qp = vscode.window.createQuickPick<Pick>();
-        qp.placeholder = "Pick a group, or type a new group name";
+        qp.placeholder = "Pick a group, or type a new group name (Parent/Child for a subgroup)";
         qp.items = base;
         qp.onDidChangeValue((value) => {
-          const name = value.trim();
+          const name = normalizePath(value);
           const exact = existing.some((g) => g.toLowerCase() === name.toLowerCase());
           qp.items = name && !exact
             ? [{ label: `$(add) Create group "${name}"`, action: "set", group: name, alwaysShow: true }, ...base]
@@ -193,9 +217,9 @@ export function registerCommands(
       if (choice.action === "remove") {
         await stores.groups.clear(id);
       } else if (choice.action === "create") {
-        const name = await vscode.window.showInputBox({ prompt: "New group name", ignoreFocusOut: true });
-        if (name === undefined || name.trim() === "") return;
-        await stores.groups.set(id, name.trim());
+        const name = await vscode.window.showInputBox({ prompt: "New group name (Parent/Child for a subgroup)", ignoreFocusOut: true });
+        if (name === undefined || normalizePath(name) === "") return;
+        await stores.groups.set(id, normalizePath(name));
       } else if (choice.group) {
         await stores.groups.set(id, choice.group);
       }
@@ -243,43 +267,80 @@ export function registerCommands(
       if (!node?.key?.startsWith("group:") || !node.label) return;
       const from = node.label;
       const input = await vscode.window.showInputBox({
-        value: from,
-        prompt: `Rename group "${from}"`,
+        value: leafName(from),
+        prompt: `Rename group "${leafName(from)}"`,
         ignoreFocusOut: true,
-        validateInput: (v) => (v.trim() === "" ? "The group needs a name" : undefined),
+        validateInput: (v) => (normalizePath(v) === "" ? "The group needs a name" : undefined),
       });
       if (input === undefined) return;
-      const to = input.trim();
-      if (to === "" || to === from) return;
-      const existing = new Set(Object.values(stores.groups.all()));
-      if (existing.has(to)) {
-        const MERGE = "Merge";
-        const ok = await vscode.window.showWarningMessage(
-          `A group named "${to}" already exists. Move the sessions of "${from}" into it?`,
-          { modal: true },
-          MERGE,
-        );
-        if (ok !== MERGE) return;
-      }
-      await stores.groups.replaceAll(renameInAssignments(stores.groups.all(), from, to));
-      await stores.groupEmojis.replaceAll(renameKey(stores.groupEmojis.all(), from, to));
-      await stores.groupColors.replaceAll(renameKey(stores.groupColors.all(), from, to));
-      await stores.groupOrder.set(renameInOrder(stores.groupOrder.list(), from, to));
-      provider.renameGroupKey(from, to);
+      const parent = parentPath(from);
+      const name = normalizePath(input);
+      if (name === "") return;
+      await moveGroup(from, parent ? `${parent}${SEP}${name}` : name);
+    }),
+    vscode.commands.registerCommand("sessionDesk.groups.newSubgroup", async (node: { key?: string; label?: string }) => {
+      if (!node?.key?.startsWith("group:") || !node.label) return;
+      const parent = node.label;
+      const input = await vscode.window.showInputBox({
+        prompt: `New subgroup inside "${leafName(parent)}"`,
+        ignoreFocusOut: true,
+        validateInput: (v) => (normalizePath(v) === "" ? "The subgroup needs a name" : undefined),
+      });
+      if (input === undefined || normalizePath(input) === "") return;
+      const path = `${parent}${SEP}${normalizePath(input)}`;
+      // A group shows up once it holds a session, so pick the sessions that go in it.
+      const sessions = (await load()).filter((x) => !stores.archive.has(x.sessionId) && !pins.has(x.sessionId));
+      const items = sessions
+        .map((sm) => ({
+          label: sessionLabel(sm, stores),
+          description: stores.groups.get(sm.sessionId) ?? "",
+          sessionId: sm.sessionId,
+          inParent: stores.groups.get(sm.sessionId) === parent,
+        }))
+        .sort((a, b) => Number(b.inParent) - Number(a.inParent));
+      const picks = await vscode.window.showQuickPick(items, {
+        canPickMany: true,
+        placeHolder: `Sessions to move into "${leafName(path)}" (the subgroup appears once it has a session)`,
+        ignoreFocusOut: true,
+      });
+      if (!picks || picks.length === 0) return;
+      for (const pick of picks) await stores.groups.set(pick.sessionId, path);
+      provider.setGroupExpanded(`group:${parent}`, true);
       refresh();
+    }),
+    vscode.commands.registerCommand("sessionDesk.groups.moveInto", async (node: { key?: string; label?: string }) => {
+      if (!node?.key?.startsWith("group:") || !node.label) return;
+      const from = node.label;
+      const TOP = ""; // no group path is empty
+      const targets = allPaths(Object.values(stores.groups.all()))
+        .filter((p) => !isWithin(p, from) && p !== parentPath(from))
+        .sort()
+        .map((p) => ({ label: `$(folder) ${p}`, target: p }));
+      const options = [
+        ...(parentPath(from) ? [{ label: "$(arrow-up) Top level (no parent group)", target: TOP }] : []),
+        ...targets,
+      ];
+      if (options.length === 0) {
+        void vscode.window.showInformationMessage("There is no other group to move it into.");
+        return;
+      }
+      const pick = await vscode.window.showQuickPick(options, { placeHolder: `Move "${leafName(from)}" into…` });
+      if (!pick) return;
+      const to = pick.target === TOP ? leafName(from) : `${pick.target}${SEP}${leafName(from)}`;
+      if (await moveGroup(from, to) && pick.target !== TOP) provider.setGroupExpanded(`group:${pick.target}`, true);
     }),
     vscode.commands.registerCommand("sessionDesk.groups.newSession", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;
       const template = vscode.workspace.getConfiguration("sessionDesk").get<string>("groupSessionPrompt", "/rename {group}");
-      await openNewSessionWithPrompt(template.split("{group}").join(node.label));
+      await openNewSessionWithPrompt(template.split("{group}").join(leafName(node.label)));
     }),
     vscode.commands.registerCommand("sessionDesk.groups.moveUp", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;
-      await provider.saveGroupOrder(moveGroupBy(await provider.visibleGroups(), node.label, -1));
+      await provider.saveGroupOrder(moveGroupBy(await provider.siblings(node.label), node.label, -1));
     }),
     vscode.commands.registerCommand("sessionDesk.groups.moveDown", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;
-      await provider.saveGroupOrder(moveGroupBy(await provider.visibleGroups(), node.label, 1));
+      await provider.saveGroupOrder(moveGroupBy(await provider.siblings(node.label), node.label, 1));
     }),
     vscode.commands.registerCommand("sessionDesk.sessions.archiveOld", async () => {
       const CUSTOM = "Custom…";

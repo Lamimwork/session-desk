@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Subgroups**: a group can hold other groups. Right-click a group → **New Subgroup…** (then pick the sessions that go in it), or type `Parent/Child` in **Set Group**. **Move Group Into…** puts a group, with its subgroups, inside another one or back at the top level. Subgroups have their own color, emoji, order and "Closed" section; a parent's counts include its subgroups. Renaming a group carries its subgroups along. Existing groups are unchanged; `/` is now the separator, so a group name can't contain it.
 - **Rename Group**: pencil icon on a custom group's header (also in its right-click menu). Sessions, emoji, color and position follow the new name. Renaming to the name of another group offers to merge the two.
 - **Reorder groups**: drag a group header onto another group to take its place, or right-click → **Move Group Up** / **Move Group Down**. The order is saved; new groups appear after the ordered ones, alphabetically.
 

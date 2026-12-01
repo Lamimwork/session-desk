@@ -9,6 +9,7 @@ export interface SessionGroup {
   key: string;            // "pinned" | "today" | "yesterday" | "prev7" | "prev30" | "older"
   label: string;          // human-facing group header
   items: SessionMeta[];   // mtime desc
+  subgroups?: SessionGroup[]; // custom groups only: groups nested inside this one
 }
 
 export interface MementoLike {

@@ -1,5 +1,5 @@
 import type { SessionMeta, SessionGroup } from "./types";
-import { sortGroups } from "./groupOrder";
+import { sortGroups, allPaths, parentPath } from "./groupOrder";
 
 export type DateBucket = "today" | "yesterday" | "prev7" | "prev30" | "older";
 
@@ -49,11 +49,7 @@ export function buildGroups(
   const rest = live.filter((s) => !pinned.has(s.sessionId));
 
   if (rest.some((s) => groupOf(s.sessionId))) {
-    const names = sortGroups([...new Set(rest.map((s) => groupOf(s.sessionId)).filter((g): g is string => !!g))], groupOrder);
-    for (const name of names) {
-      const items = rest.filter((s) => groupOf(s.sessionId) === name);
-      if (items.length > 0) groups.push({ key: `group:${name}`, label: name, items });
-    }
+    groups.push(...groupTree(rest, groupOf, groupOrder, (path, inGroup) => ({ key: `group:${path}`, label: path, items: inGroup })));
     const ungrouped = rest.filter((s) => !groupOf(s.sessionId));
     if (ungrouped.length > 0) groups.push({ key: "ungrouped", label: "Ungrouped", items: ungrouped });
   } else {
@@ -80,16 +76,41 @@ export function byDate(sessions: SessionMeta[], nowMs: number): SessionGroup[] {
   return out;
 }
 
-/** A top-level section of the tree. `closed` holds a custom group's sessions that are not open. */
+/** A section of the tree. `closed` holds a custom group's sessions that are not open. */
 export interface Section extends SessionGroup {
   closed?: SessionMeta[];
+  subgroups?: Section[];
+}
+
+/**
+ * Custom groups as a tree. A group path "A/B" is group B inside group A; parents
+ * that hold only subgroups are shown too. Siblings follow the user's order, new
+ * ones alphabetically. `make` builds a group from the sessions directly in it.
+ */
+function groupTree<T extends SessionGroup>(
+  sessions: SessionMeta[],
+  groupOf: (sessionId: string) => string | undefined,
+  groupOrder: string[],
+  make: (path: string, inGroup: SessionMeta[]) => T,
+): T[] {
+  const assigned = sessions.map((s) => groupOf(s.sessionId)).filter((g): g is string => !!g);
+  const paths = allPaths(assigned);
+  const build = (parent: string | undefined): T[] =>
+    sortGroups(paths.filter((p) => parentPath(p) === parent), groupOrder).map((path) => {
+      const node = make(path, sessions.filter((s) => groupOf(s.sessionId) === path));
+      const subgroups = build(path);
+      if (subgroups.length > 0) node.subgroups = subgroups;
+      return node;
+    });
+  return build(undefined);
 }
 
 /**
  * Build the tree when Claude Code's live registry is available, so open and
  * closed sessions can be told apart:
  * - Pinned (open or closed), first;
- * - each custom group (in the user's order, new ones alphabetically) with its open sessions, closed ones in `closed`;
+ * - each custom group (in the user's order, new ones alphabetically) with its open sessions, closed ones in `closed`,
+ *   and its subgroups (paths "Parent/Child") in `subgroups`;
  * - Ungrouped: open sessions with no group;
  * - History: closed sessions with no group;
  * - Archived, last.
@@ -111,16 +132,12 @@ export function buildSections(
   if (pinnedItems.length > 0) out.push({ key: "pinned", label: "Pinned", items: pinnedItems });
 
   const rest = live.filter((s) => !pinned.has(s.sessionId));
-  const names = sortGroups([...new Set(rest.map((s) => groupOf(s.sessionId)).filter((g): g is string => !!g))], groupOrder);
-  for (const name of names) {
-    const inGroup = rest.filter((s) => groupOf(s.sessionId) === name);
-    out.push({
-      key: `group:${name}`,
-      label: name,
-      items: inGroup.filter((s) => isOpen(s.sessionId)),
-      closed: inGroup.filter((s) => !isOpen(s.sessionId)),
-    });
-  }
+  out.push(...groupTree<Section>(rest, groupOf, groupOrder, (path, inGroup) => ({
+    key: `group:${path}`,
+    label: path,
+    items: inGroup.filter((s) => isOpen(s.sessionId)),
+    closed: inGroup.filter((s) => !isOpen(s.sessionId)),
+  })));
 
   const ungrouped = rest.filter((s) => !groupOf(s.sessionId));
   const openUngrouped = ungrouped.filter((s) => isOpen(s.sessionId));
