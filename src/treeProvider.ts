@@ -32,7 +32,12 @@ const GROUP_DND_MIME = "application/vnd.code.tree.sessionDesk.group";
 type Node =
   | { kind: "group"; key: string; label: string; children: SessionMeta[]; closed?: SessionMeta[]; dated?: boolean; subgroups?: Section[] }
   | { kind: "session"; meta: SessionMeta; pinned: boolean; archived: boolean }
+  | { kind: "today"; tasks: Task[] }
+  | { kind: "task"; task: Task }
   | { kind: "empty"; label: string };
+
+/** Expansion key of the "Today" section (the tasks file's items for today). */
+export const TODAY_KEY = "tasksToday";
 
 export class SessionsTreeProvider
   implements vscode.TreeDataProvider<Node>, vscode.TreeDragAndDropController<Node>
@@ -108,6 +113,8 @@ export class SessionsTreeProvider
   }
 
   async handleDrop(target: Node | undefined, dataTransfer: vscode.DataTransfer): Promise<void> {
+    // Nothing can be dropped on the tasks section.
+    if (target?.kind === "today" || target?.kind === "task") return;
     const groupItem = dataTransfer.get(GROUP_DND_MIME);
     if (groupItem) {
       // A group dropped on another group (or on its Closed section, or a session in it) takes that group's place.
@@ -149,6 +156,27 @@ export class SessionsTreeProvider
   getTreeItem(node: Node): vscode.TreeItem {
     if (node.kind === "empty") {
       return new vscode.TreeItem(node.label, vscode.TreeItemCollapsibleState.None);
+    }
+    if (node.kind === "today") {
+      const expanded = this.expansion.get(TODAY_KEY) ?? true;
+      const item = new vscode.TreeItem("Today", expanded ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
+      item.id = TODAY_KEY;
+      item.description = String(node.tasks.length);
+      item.iconPath = new vscode.ThemeIcon("checklist");
+      item.contextValue = "tasksSection";
+      item.tooltip = "Today's items of the tasks file";
+      return item;
+    }
+    if (node.kind === "task") {
+      const { task } = node;
+      const item = new vscode.TreeItem(task.lead, vscode.TreeItemCollapsibleState.None);
+      item.id = `task:${task.line}`;
+      item.description = task.rest;
+      item.tooltip = task.rest ? `${task.lead}\n${task.rest}` : task.lead;
+      item.iconPath = new vscode.ThemeIcon("circle-large-outline");
+      item.contextValue = "task";
+      item.command = { command: "sessionDesk.tasks.open", title: "Open Task", arguments: [task.line] };
+      return item;
     }
     if (node.kind === "group") {
       const def = node.key === "pinned" || node.key === "today" || node.key === "ungrouped" || node.key.startsWith("group:");
@@ -213,6 +241,7 @@ export class SessionsTreeProvider
 
   async getChildren(node?: Node): Promise<Node[]> {
     if (node) {
+      if (node.kind === "today") return node.tasks.map((task): Node => ({ kind: "task", task }));
       if (node.kind !== "group") return [];
       if (node.dated) {
         return byDate(node.children, this.now())
@@ -242,13 +271,16 @@ export class SessionsTreeProvider
     const groupOf = (id: string) => this.stores.groups.get(id);
     const archived = new Set(this.stores.archive.list());
     const live = this.liveStatuses();
+    // Today's items of the tasks file come first, in the same list, so they take only the rows they need.
+    const todays = (this.tasks() ?? []).filter((t) => t.today);
+    const top: Node[] = todays.length ? [{ kind: "today", tasks: todays }] : [];
     if (!live) {
       // No live registry: open and closed can't be told apart, keep the original layout.
-      return buildGroups(sessions, pinned, this.now(), groupOf, archived, this.stores.groupOrder.list())
-        .map((g) => groupNode(g));
+      return [...top, ...buildGroups(sessions, pinned, this.now(), groupOf, archived, this.stores.groupOrder.list())
+        .map((g) => groupNode(g))];
     }
-    return buildSections(sessions, pinned, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list())
-      .map((g) => groupNode(g));
+    return [...top, ...buildSections(sessions, pinned, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list())
+      .map((g) => groupNode(g))];
   }
 }
 

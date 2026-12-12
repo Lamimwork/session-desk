@@ -8,7 +8,7 @@ import { PinStore } from "./pinStore";
 import { NameStore } from "./nameStore";
 import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, GroupEmojiStore, GroupColorStore, GroupOrderStore, GroupTagStore } from "./sessionStores";
 import type { SessionStores } from "./sessionStores";
-import { SessionsTreeProvider } from "./treeProvider";
+import { SessionsTreeProvider, TODAY_KEY } from "./treeProvider";
 import { registerCommands } from "./commands";
 import { registerTabSync } from "./tabSync";
 import { readLiveStatuses, statusKey, type LiveStatus } from "./liveStatus";
@@ -16,7 +16,6 @@ import { finishedTurns, sessionForTabLabel } from "./unread";
 import { SessionDecorations } from "./decorations";
 import { importLegacyState } from "./importState";
 import { parseTasks, type Task } from "./tasksFile";
-import { TodayProvider } from "./todayProvider";
 
 /** How often to re-check the live registry, so sessions whose process died drop out. */
 const LIVE_POLL_MS = 5_000;
@@ -54,16 +53,15 @@ export function activate(context: vscode.ExtensionContext): void {
   let tasks: Task[] | undefined;
   let tasksFile: string | undefined;
   const provider = new SessionsTreeProvider(load, stores, undefined, () => liveStatuses, titles, () => tasks);
-  const today = new TodayProvider(() => tasks);
-  context.subscriptions.push(vscode.window.createTreeView("sessionDesk.today", { treeDataProvider: today }));
 
   const treeView = vscode.window.createTreeView("sessionDesk.sessions", {
     treeDataProvider: provider,
     dragAndDropController: provider,
     canSelectMany: true,
   });
-  treeView.onDidExpandElement((e) => { if (e.element.kind === "group") provider.setGroupExpanded(e.element.key, true); });
-  treeView.onDidCollapseElement((e) => { if (e.element.kind === "group") provider.setGroupExpanded(e.element.key, false); });
+  const expansionKey = (n: { kind: string; key?: string }) => (n.kind === "group" ? n.key : n.kind === "today" ? TODAY_KEY : undefined);
+  treeView.onDidExpandElement((e) => { const k = expansionKey(e.element); if (k) provider.setGroupExpanded(k, true); });
+  treeView.onDidCollapseElement((e) => { const k = expansionKey(e.element); if (k) provider.setGroupExpanded(k, false); });
   context.subscriptions.push(treeView);
   void importLegacyState(context).then((done) => { if (done) provider.refresh(); }, () => undefined);
 
@@ -117,7 +115,6 @@ export function activate(context: vscode.ExtensionContext): void {
     if (file !== tasksFile) return; // the setting changed while reading
     tasks = next;
     provider.refresh();
-    today.refresh();
   };
   let tasksWatcher: vscode.Disposable | undefined;
   let tasksPending: ReturnType<typeof setTimeout> | undefined;

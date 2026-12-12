@@ -3,9 +3,9 @@
 ## 1.1.0
 
 - **Open tasks per group**: point `sessionDesk.tasksFile` at a Markdown task list and each group shows how many open items (`- [ ] **Area · do the thing**`) carry its name, as a part of the bold lead or as a heading above the item ("3 tasks"). Hover the group for the list. A group whose name differs from the area: right-click → **Link to Tasks Tag…**. The link follows the group when it is renamed or moved.
-- **Today view**: the items under the task list's "today" heading (`sessionDesk.todayHeading`) are listed above the sessions; click one to open the file at its line. Those items are not counted in the groups: a group with one of them shows "today".
+- **Today section**: the items under the task list's "today" heading (`sessionDesk.todayHeading`) are listed at the top of the sessions list, in a section that collapses; click one to open the file at its line. Those items are not counted in the groups: a group with one of them shows "today".
 - **Where you left off**: hovering a session shows your latest request in it and the end of Claude's latest answer, read from the transcript.
-- The file is only read. Without `sessionDesk.tasksFile`, nothing changes and the Today view stays hidden.
+- The file is only read. Without `sessionDesk.tasksFile`, nothing changes.
 
 - **Subgroups**: a group can hold other groups. Right-click a group → **New Subgroup…** (then pick the sessions that go in it), or type `Parent/Child` in **Set Group**. **Move Group Into…** puts a group, with its subgroups, inside another one or back at the top level. Subgroups have their own color, emoji, order and "Closed" section; a parent's counts include its subgroups. Renaming a group carries its subgroups along. Existing groups are unchanged; `/` is now the separator, so a group name can't contain it.
 - **Rename Group**: pencil icon on a custom group's header (also in its right-click menu). Sessions, emoji, color and position follow the new name. Renaming to the name of another group offers to merge the two.

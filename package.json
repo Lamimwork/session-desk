@@ -53,12 +53,12 @@
         "sessionDesk.tasksFile": {
           "type": "string",
           "default": "",
-          "description": "A Markdown task list (path relative to the workspace folder, or absolute). Its open items (\"- [ ] **Area · do the thing**\") are counted next to the group named after their area, and the ones under the \"today\" heading are listed in the Today view. Empty turns this off."
+          "description": "A Markdown task list (path relative to the workspace folder, or absolute). Its open items (\"- [ ] **Area · do the thing**\") are counted next to the group named after their area, and the ones under the \"today\" heading are listed in a Today section above the groups. Empty turns this off."
         },
         "sessionDesk.todayHeading": {
           "type": "string",
           "default": "Today",
-          "description": "The heading of the tasks file whose items are listed in the Today view. They are not counted in the groups."
+          "description": "The heading of the tasks file whose items are listed in the Today section. They are not counted in the groups."
         }
       }
     },
@@ -73,7 +73,6 @@
     },
     "views": {
       "sessionDesk": [
-        { "id": "sessionDesk.today", "name": "Today", "when": "sessionDesk.hasTasksFile" },
         { "id": "sessionDesk.sessions", "name": "📌 Sessions" }
       ]
     },
@@ -149,8 +148,7 @@
         { "command": "sessionDesk.view.hideCounts", "when": "view == sessionDesk.sessions && config.sessionDesk.showGroupCounts", "group": "2_view" },
         { "command": "sessionDesk.view.showCounts", "when": "view == sessionDesk.sessions && !config.sessionDesk.showGroupCounts", "group": "2_view" },
         { "command": "sessionDesk.view.hideClosed", "when": "view == sessionDesk.sessions && config.sessionDesk.showClosed", "group": "2_view" },
-        { "command": "sessionDesk.view.showClosed", "when": "view == sessionDesk.sessions && !config.sessionDesk.showClosed", "group": "2_view" },
-        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.today", "group": "navigation@0" }
+        { "command": "sessionDesk.view.showClosed", "when": "view == sessionDesk.sessions && !config.sessionDesk.showClosed", "group": "2_view" }
       ],
       "view/item/context": [
         { "command": "sessionDesk.sessions.rename", "when": "view == sessionDesk.sessions && viewItem =~ /Session$/", "group": "inline@1" },
@@ -175,7 +173,8 @@
         { "command": "sessionDesk.groups.newSubgroup", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "1_rename@2" },
         { "command": "sessionDesk.groups.moveInto", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "3_order@3" },
         { "command": "sessionDesk.groups.linkTasksTag", "when": "view == sessionDesk.sessions && viewItem == customGroup && sessionDesk.hasTasksFile", "group": "4_tasks@1" },
-        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.sessions && viewItem == customGroup && sessionDesk.hasTasksFile", "group": "4_tasks@2" }
+        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.sessions && viewItem == customGroup && sessionDesk.hasTasksFile", "group": "4_tasks@2" },
+        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.sessions && viewItem == tasksSection", "group": "inline@0" }
       ]
     }
   },
