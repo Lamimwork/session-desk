@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { titleOf, scanSessions, listSessions, TitleCache } from "../src/sessionScanner";
+import { titleOf, summarize, scanSessions, listSessions, TitleCache } from "../src/sessionScanner";
 
 function userText(text: string): string {
   return JSON.stringify({ type: "user", message: { role: "user", content: [{ type: "text", text }] } });
@@ -112,5 +112,55 @@ describe("scanSessions", () => {
     expect((await cache.fill(await listSessions(dir)))[0].title).toBe("First");
     fs.utimesSync(file, new Date(2000), new Date(2000)); // newer mtime: re-read
     expect((await cache.fill(await listSessions(dir)))[0].title).toBe("Changed");
+  });
+});
+
+describe("summarize", () => {
+  const toolResult = JSON.stringify({ type: "user", message: { role: "user", content: [{ type: "tool_result", content: "42" }] } });
+  it("gives the last typed request and the end of the last answer", () => {
+    const jsonl = [userText("First ask"), assistant("First answer"), userText("Second ask"), toolResult, assistant("Working"), assistant("Done, see the PR")].join("\n");
+    expect(summarize(jsonl)).toEqual({ title: "First ask", lastPrompt: "Second ask", lastReply: "Done, see the PR" });
+  });
+  it("keeps what the user typed when the message also carries injected blocks", () => {
+    const mixed = JSON.stringify({ type: "user", message: { role: "user", content: [
+      { type: "text", text: "<ide_opened_file>a.ts</ide_opened_file>" },
+      { type: "text", text: "Fix the  bug\nplease" },
+      { type: "text", text: "<system-reminder>noise</system-reminder>" },
+    ] } });
+    expect(summarize(mixed).lastPrompt).toBe("Fix the bug please");
+  });
+  it("ignores harness notes, compaction summaries, interruptions and side chains", () => {
+    const line = (extra: object, text: string) => JSON.stringify({ type: "user", ...extra, message: { role: "user", content: text } });
+    const jsonl = [
+      userText("The real request"),
+      line({ isMeta: true }, "meta note"),
+      line({ isCompactSummary: true }, "This session is being continued"),
+      line({ isSidechain: true }, "subagent prompt"),
+      line({}, "[Request interrupted by user]"),
+      line({}, "<task-notification>done</task-notification>"),
+      JSON.stringify({ type: "assistant", isSidechain: true, message: { role: "assistant", content: [{ type: "text", text: "side" }] } }),
+    ].join("\n");
+    expect(summarize(jsonl)).toMatchObject({ lastPrompt: "The real request", lastReply: "" });
+  });
+  it("uses the last-prompt line Claude Code records", () => {
+    const jsonl = [userText("Old"), JSON.stringify({ type: "last-prompt", lastPrompt: "Recorded  prompt" })].join("\n");
+    expect(summarize(jsonl).lastPrompt).toBe("Recorded prompt");
+  });
+  it("takes an answer's last text block and cuts long texts", () => {
+    const reply = JSON.stringify({ type: "assistant", message: { role: "assistant", content: [
+      { type: "text", text: "Intro" }, { type: "tool_use", name: "x" }, { type: "text", text: "y".repeat(500) },
+    ] } });
+    const out = summarize([userText("z".repeat(500)), reply].join("\n"));
+    expect(out.lastReply.length).toBe(300);
+    expect(out.lastReply.endsWith("…")).toBe(true);
+    expect(out.lastPrompt.length).toBe(300);
+  });
+  it("the cache carries the request and the answer along with the title", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sd-sum-"));
+    try {
+      fs.writeFileSync(path.join(dir, "44444444-4444-4444-4444-444444444444.jsonl"), [userText("Ask"), assistant("Answer")].join("\n"));
+      const [s] = await new TitleCache().fill(await listSessions(dir));
+      expect(s).toMatchObject({ title: "Ask", lastPrompt: "Ask", lastReply: "Answer" });
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 });

@@ -1,11 +1,12 @@
 import * as vscode from "vscode";
 import * as os from "node:os";
+import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { encodeProjectDir } from "./pathEncoder";
 import { listSessions, TitleCache } from "./sessionScanner";
 import { PinStore } from "./pinStore";
 import { NameStore } from "./nameStore";
-import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, GroupEmojiStore, GroupColorStore, GroupOrderStore } from "./sessionStores";
+import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, GroupEmojiStore, GroupColorStore, GroupOrderStore, GroupTagStore } from "./sessionStores";
 import type { SessionStores } from "./sessionStores";
 import { SessionsTreeProvider } from "./treeProvider";
 import { registerCommands } from "./commands";
@@ -14,6 +15,8 @@ import { readLiveStatuses, statusKey, type LiveStatus } from "./liveStatus";
 import { finishedTurns, sessionForTabLabel } from "./unread";
 import { SessionDecorations } from "./decorations";
 import { importLegacyState } from "./importState";
+import { parseTasks, type Task } from "./tasksFile";
+import { TodayProvider } from "./todayProvider";
 
 /** How often to re-check the live registry, so sessions whose process died drop out. */
 const LIVE_POLL_MS = 5_000;
@@ -41,12 +44,18 @@ export function activate(context: vscode.ExtensionContext): void {
     groupEmojis: new GroupEmojiStore(context.globalState),
     groupColors: new GroupColorStore(context.globalState),
     groupOrder: new GroupOrderStore(context.globalState),
+    groupTags: new GroupTagStore(context.globalState),
   };
   const load = () => (dir ? listSessions(dir) : Promise.resolve([]));
   const titles = new TitleCache();
   const loadWithTitles = async () => titles.fill(await load());
   let liveStatuses: Map<string, LiveStatus> | undefined;
-  const provider = new SessionsTreeProvider(load, stores, undefined, () => liveStatuses, titles);
+  // The tasks file (optional): a Markdown task list whose open items are counted per group.
+  let tasks: Task[] | undefined;
+  let tasksFile: string | undefined;
+  const provider = new SessionsTreeProvider(load, stores, undefined, () => liveStatuses, titles, () => tasks);
+  const today = new TodayProvider(() => tasks);
+  context.subscriptions.push(vscode.window.createTreeView("sessionDesk.today", { treeDataProvider: today }));
 
   const treeView = vscode.window.createTreeView("sessionDesk.sessions", {
     treeDataProvider: provider,
@@ -96,7 +105,51 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.onDidChangeWindowState((e) => { if (e.focused) void markVisibleRead(); }),
   );
   registerCommands(context, stores, provider, loadWithTitles, tabSync.track, (id) => liveStatuses?.has(id) ?? false,
-    () => renderStatus());
+    () => renderStatus(), { tasks: () => tasks, file: () => tasksFile });
+
+  const readTasks = async () => {
+    const file = tasksFile;
+    let next: Task[] | undefined;
+    if (file) {
+      const heading = vscode.workspace.getConfiguration("sessionDesk").get<string>("todayHeading", "Today");
+      try { next = parseTasks(await fs.readFile(file, "utf8"), heading); } catch { next = undefined; }
+    }
+    if (file !== tasksFile) return; // the setting changed while reading
+    tasks = next;
+    provider.refresh();
+    today.refresh();
+  };
+  let tasksWatcher: vscode.Disposable | undefined;
+  let tasksPending: ReturnType<typeof setTimeout> | undefined;
+  const watchTasks = () => {
+    tasksWatcher?.dispose();
+    const setting = vscode.workspace.getConfiguration("sessionDesk").get<string>("tasksFile", "").trim();
+    tasksFile = !setting ? undefined
+      : path.isAbsolute(setting) ? setting
+        : folder ? path.join(folder.uri.fsPath, setting) : undefined;
+    void vscode.commands.executeCommand("setContext", "sessionDesk.hasTasksFile", tasksFile !== undefined);
+    if (tasksFile) {
+      const watcher = vscode.workspace.createFileSystemWatcher(
+        new vscode.RelativePattern(vscode.Uri.file(path.dirname(tasksFile)), path.basename(tasksFile)),
+      );
+      const soon = () => {
+        if (tasksPending) clearTimeout(tasksPending);
+        tasksPending = setTimeout(() => { tasksPending = undefined; void readTasks(); }, REFRESH_DEBOUNCE_MS);
+      };
+      watcher.onDidCreate(soon);
+      watcher.onDidChange(soon);
+      watcher.onDidDelete(soon);
+      tasksWatcher = watcher;
+    }
+    void readTasks();
+  };
+  watchTasks();
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("sessionDesk.tasksFile") || e.affectsConfiguration("sessionDesk.todayHeading")) watchTasks();
+    }),
+    { dispose: () => { tasksWatcher?.dispose(); if (tasksPending) clearTimeout(tasksPending); } },
+  );
 
   if (dir) {
     const watcher = vscode.workspace.createFileSystemWatcher(

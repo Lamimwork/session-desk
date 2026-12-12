@@ -27,6 +27,10 @@ export class GroupEmojiStore extends KeyedStore {
 export class GroupColorStore extends KeyedStore {
   constructor(memento: MementoLike) { super(memento, "groupColors"); }
 }
+/** The tasks-file tag a group is linked to, when it differs from the group's name. */
+export class GroupTagStore extends KeyedStore {
+  constructor(memento: MementoLike) { super(memento, "groupTags"); }
+}
 
 /** The user-chosen order of custom groups (group names, top to bottom). */
 export class GroupOrderStore {
@@ -47,4 +51,5 @@ export interface SessionStores {
   groupEmojis: GroupEmojiStore;
   groupColors: GroupColorStore;
   groupOrder: GroupOrderStore;
+  groupTags: GroupTagStore;
 }
