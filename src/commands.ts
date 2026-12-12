@@ -6,6 +6,7 @@ import type { SessionStores } from "./sessionStores";
 import { SessionsTreeProvider } from "./treeProvider";
 import { staleSessions } from "./sessionsModel";
 import { GROUP_COLORS } from "./decorations";
+import { knownTags, type Task } from "./tasksFile";
 import { moveGroupBy, renameInAssignments, renameKey, renameInOrder, normalizePath, leafName, parentPath, allPaths, isWithin, SEP } from "./groupOrder";
 
 const OFFICIAL_OPEN = "claude-vscode.editor.open";
@@ -56,6 +57,7 @@ export function registerCommands(
   track: (sessionId: string) => void,
   isOpen: (sessionId: string) => boolean = () => false,
   onUnreadChange: () => void = () => {},
+  tasksSource: { tasks: () => Task[] | undefined; file: () => string | undefined } = { tasks: () => undefined, file: () => undefined },
 ): void {
   const { pins, names } = stores;
   const refresh = () => provider.refresh();
@@ -83,6 +85,7 @@ export function registerCommands(
     await stores.groups.replaceAll(renameInAssignments(stores.groups.all(), from, to));
     await stores.groupEmojis.replaceAll(renameKey(stores.groupEmojis.all(), from, to));
     await stores.groupColors.replaceAll(renameKey(stores.groupColors.all(), from, to));
+    await stores.groupTags.replaceAll(renameKey(stores.groupTags.all(), from, to));
     await stores.groupOrder.set(renameInOrder(stores.groupOrder.list(), from, to));
     provider.renameGroupKey(from, to);
     refresh();
@@ -262,6 +265,49 @@ export function registerCommands(
       if (!pick) return;
       await stores.groupColors.set(node.label, pick.value);
       refresh();
+    }),
+    vscode.commands.registerCommand("sessionDesk.groups.linkTasksTag", async (node: { key?: string; label?: string }) => {
+      if (!node?.key?.startsWith("group:") || !node.label) return;
+      const tasks = tasksSource.tasks();
+      if (!tasks) {
+        void vscode.window.showInformationMessage("Set \"sessionDesk.tasksFile\" to a Markdown task list first.");
+        return;
+      }
+      const group = node.label;
+      const linked = stores.groupTags.get(group);
+      const today = vscode.workspace.getConfiguration("sessionDesk").get<string>("todayHeading", "Today");
+      type Pick = vscode.QuickPickItem & { tag?: string };
+      const options: Pick[] = [
+        ...knownTags(tasks, today).map(({ tag, count }): Pick => ({
+          label: tag,
+          description: `${count} open${tag === linked ? " · linked" : ""}`,
+          tag,
+        })),
+        ...(linked ? [{ label: "$(close) Unlink (use the group's own name)" } as Pick] : []),
+      ];
+      const pick = await vscode.window.showQuickPick(options, {
+        placeHolder: `Tag of the tasks file that "${leafName(group)}" stands for`,
+        matchOnDescription: false,
+      });
+      if (!pick) return;
+      if (pick.tag) await stores.groupTags.set(group, pick.tag);
+      else await stores.groupTags.clear(group);
+      refresh();
+    }),
+    vscode.commands.registerCommand("sessionDesk.tasks.open", async (arg?: unknown) => {
+      const file = tasksSource.file();
+      if (!file) {
+        void vscode.window.showInformationMessage("Set \"sessionDesk.tasksFile\" to a Markdown task list first.");
+        return;
+      }
+      // From a Today row the argument is the task's line; from a menu it is a tree node, or nothing.
+      const line = typeof arg === "number" ? arg : undefined;
+      try {
+        const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
+        await vscode.window.showTextDocument(doc, line === undefined ? {} : { selection: new vscode.Range(line, 0, line, 0) });
+      } catch (e) {
+        void vscode.window.showErrorMessage(`Could not open the tasks file: ${e instanceof Error ? e.message : String(e)}`);
+      }
     }),
     vscode.commands.registerCommand("sessionDesk.groups.rename", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;

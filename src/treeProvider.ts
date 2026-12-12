@@ -8,7 +8,11 @@ import { sessionUri, groupUri, closedSectionUri } from "./decorations";
 import type { SessionStores } from "./sessionStores";
 import { resolveDropAction, type DropTarget } from "./dropLogic";
 import type { LiveStatus } from "./liveStatus";
-import { moveGroupTo, allPaths, siblingsOf, parentPath, isWithin, renamePath } from "./groupOrder";
+import { moveGroupTo, allPaths, siblingsOf, parentPath, isWithin, renamePath, leafName } from "./groupOrder";
+import { tasksFor, tasksSummary, type Task } from "./tasksFile";
+
+/** A group's tooltip lists this many of its open tasks. */
+const MAX_TOOLTIP_TASKS = 12;
 
 const LIVE_ICON: Record<LiveStatus["state"], vscode.ThemeIcon> = {
   working: new vscode.ThemeIcon("loading~spin", new vscode.ThemeColor("charts.green")),
@@ -28,7 +32,12 @@ const GROUP_DND_MIME = "application/vnd.code.tree.sessionDesk.group";
 type Node =
   | { kind: "group"; key: string; label: string; children: SessionMeta[]; closed?: SessionMeta[]; dated?: boolean; subgroups?: Section[] }
   | { kind: "session"; meta: SessionMeta; pinned: boolean; archived: boolean }
+  | { kind: "today"; tasks: Task[] }
+  | { kind: "task"; task: Task }
   | { kind: "empty"; label: string };
+
+/** Expansion key of the "Today" section (the tasks file's items for today). */
+export const TODAY_KEY = "tasksToday";
 
 export class SessionsTreeProvider
   implements vscode.TreeDataProvider<Node>, vscode.TreeDragAndDropController<Node>
@@ -48,6 +57,7 @@ export class SessionsTreeProvider
     private readonly now: () => number = () => Date.now(),
     private readonly liveStatuses: () => Map<string, LiveStatus> | undefined = () => undefined,
     private readonly titles: TitleCache = new TitleCache(),
+    private readonly tasks: () => Task[] | undefined = () => undefined,
   ) {}
 
   refresh(): void { this._onDidChange.fire(); }
@@ -103,6 +113,8 @@ export class SessionsTreeProvider
   }
 
   async handleDrop(target: Node | undefined, dataTransfer: vscode.DataTransfer): Promise<void> {
+    // Nothing can be dropped on the tasks section.
+    if (target?.kind === "today" || target?.kind === "task") return;
     const groupItem = dataTransfer.get(GROUP_DND_MIME);
     if (groupItem) {
       // A group dropped on another group (or on its Closed section, or a session in it) takes that group's place.
@@ -145,6 +157,27 @@ export class SessionsTreeProvider
     if (node.kind === "empty") {
       return new vscode.TreeItem(node.label, vscode.TreeItemCollapsibleState.None);
     }
+    if (node.kind === "today") {
+      const expanded = this.expansion.get(TODAY_KEY) ?? true;
+      const item = new vscode.TreeItem("Today", expanded ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
+      item.id = TODAY_KEY;
+      item.description = String(node.tasks.length);
+      item.iconPath = new vscode.ThemeIcon("checklist");
+      item.contextValue = "tasksSection";
+      item.tooltip = "Today's items of the tasks file";
+      return item;
+    }
+    if (node.kind === "task") {
+      const { task } = node;
+      const item = new vscode.TreeItem(task.lead, vscode.TreeItemCollapsibleState.None);
+      item.id = `task:${task.line}`;
+      item.description = task.rest;
+      item.tooltip = task.rest ? `${task.lead}\n${task.rest}` : task.lead;
+      item.iconPath = new vscode.ThemeIcon("circle-large-outline");
+      item.contextValue = "task";
+      item.command = { command: "sessionDesk.tasks.open", title: "Open Task", arguments: [task.line] };
+      return item;
+    }
     if (node.kind === "group") {
       const def = node.key === "pinned" || node.key === "today" || node.key === "ungrouped" || node.key.startsWith("group:");
       const expanded = this.expansion.get(node.key) ?? def;
@@ -163,11 +196,16 @@ export class SessionsTreeProvider
       if (closed && counts) parts.push(`${open.length} open · ${closed.length} closed`);
       const unread = [...open, ...(closed ?? [])].filter((s) => this.stores.unread.has(s.sessionId)).length;
       if (unread) parts.push(`${unread} unread`);
+      // A custom group also shows the open tasks of its tag in the tasks file.
+      const tasks = custom ? this.tasks() : undefined;
+      const tag = custom ? this.stores.groupTags.get(node.label) ?? leafName(node.label) : "";
+      const found = tasks ? tasksFor(tasks, tag) : undefined;
+      if (found && tasksSummary(found)) parts.push(tasksSummary(found));
       if (parts.length) item.description = parts.join(" · ");
       item.id = node.key;
       item.contextValue = custom ? "customGroup" : "group";
       if (custom) {
-        item.tooltip = node.label;
+        item.tooltip = found && (found.open.length || found.today) ? groupTooltip(node.label, tag, found.open, found.today) : node.label;
         const color = this.stores.groupColors.get(node.label);
         item.iconPath = new vscode.ThemeIcon("folder", color ? new vscode.ThemeColor(color) : undefined);
         item.resourceUri = groupUri(node.label);
@@ -182,9 +220,12 @@ export class SessionsTreeProvider
     const live = this.liveStatuses()?.get(node.meta.sessionId);
     const relative = formatRelative(node.meta.mtimeMs, this.now());
     item.description = live ? `${LIVE_LABEL[live.state]} · ${relative}` : relative;
-    item.tooltip = `${node.meta.title}\n${node.meta.sessionId}` +
-      (live ? `\n${LIVE_LABEL[live.state]}${live.waitingFor ? ` (${live.waitingFor})` : ""}` : "") +
-      (this.stores.unread.has(node.meta.sessionId) ? "\nUnread reply" : "");    item.contextValue = node.archived ? "archivedSession" : node.pinned ? "pinnedSession" : "unpinnedSession";
+    item.tooltip = sessionTooltip(
+      node.meta,
+      live ? `${LIVE_LABEL[live.state]}${live.waitingFor ? ` (${live.waitingFor})` : ""}` : undefined,
+      this.stores.unread.has(node.meta.sessionId),
+    );
+    item.contextValue = node.archived ? "archivedSession" : node.pinned ? "pinnedSession" : "unpinnedSession";
     item.iconPath = live
       ? LIVE_ICON[live.state]
       : new vscode.ThemeIcon(
@@ -200,6 +241,7 @@ export class SessionsTreeProvider
 
   async getChildren(node?: Node): Promise<Node[]> {
     if (node) {
+      if (node.kind === "today") return node.tasks.map((task): Node => ({ kind: "task", task }));
       if (node.kind !== "group") return [];
       if (node.dated) {
         return byDate(node.children, this.now())
@@ -229,14 +271,46 @@ export class SessionsTreeProvider
     const groupOf = (id: string) => this.stores.groups.get(id);
     const archived = new Set(this.stores.archive.list());
     const live = this.liveStatuses();
+    // Today's items of the tasks file come first, in the same list, so they take only the rows they need.
+    const todays = (this.tasks() ?? []).filter((t) => t.today);
+    const top: Node[] = todays.length ? [{ kind: "today", tasks: todays }] : [];
     if (!live) {
       // No live registry: open and closed can't be told apart, keep the original layout.
-      return buildGroups(sessions, pinned, this.now(), groupOf, archived, this.stores.groupOrder.list())
-        .map((g) => groupNode(g));
+      return [...top, ...buildGroups(sessions, pinned, this.now(), groupOf, archived, this.stores.groupOrder.list())
+        .map((g) => groupNode(g))];
     }
-    return buildSections(sessions, pinned, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list())
-      .map((g) => groupNode(g));
+    return [...top, ...buildSections(sessions, pinned, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list())
+      .map((g) => groupNode(g))];
   }
+}
+
+/** A session's hover: what it had before, plus the latest request and the end of the latest answer. */
+function sessionTooltip(meta: SessionMeta, live: string | undefined, unread: boolean): vscode.MarkdownString {
+  const md = new vscode.MarkdownString();
+  const line = (text: string) => { md.appendText(text); md.appendMarkdown("  \n"); };
+  line(meta.title);
+  line(meta.sessionId);
+  if (live) line(live);
+  if (unread) line("Unread reply");
+  if (meta.lastPrompt) { md.appendMarkdown("\n**Last request**  \n"); md.appendText(meta.lastPrompt); md.appendMarkdown("\n"); }
+  if (meta.lastReply) { md.appendMarkdown("\n**Last reply**  \n"); md.appendText(meta.lastReply); md.appendMarkdown("\n"); }
+  return md;
+}
+
+/** A group's hover: the open tasks of its tag, the next one first and in bold. */
+function groupTooltip(path: string, tag: string, open: Task[], today: boolean): vscode.MarkdownString {
+  const md = new vscode.MarkdownString();
+  md.appendText(path);
+  md.appendMarkdown("\n\n**");
+  md.appendText(`${tag} · ${open.length} open task${open.length === 1 ? "" : "s"}${today ? " · on today's list" : ""}`);
+  md.appendMarkdown("**\n\n");
+  open.slice(0, MAX_TOOLTIP_TASKS).forEach((task, i) => {
+    md.appendMarkdown(i === 0 ? "- **" : "- ");
+    md.appendText(task.lead);
+    md.appendMarkdown(i === 0 ? "**\n" : "\n");
+  });
+  if (open.length > MAX_TOOLTIP_TASKS) md.appendMarkdown(`- …and ${open.length - MAX_TOOLTIP_TASKS} more\n`);
+  return md;
 }
 
 /** Where a group dragged onto `target` lands: the target's ancestor at the moving group's level, if any. */

@@ -3,6 +3,8 @@ export interface SessionMeta {
   mtimeMs: number;     // file last-modified, for sorting/relative time
   title: string;       // first human prompt, or fallback
   filePath: string;    // absolute path to the .jsonl transcript
+  lastPrompt?: string; // the latest thing the user asked, cut short
+  lastReply?: string;  // the end of Claude's latest answer, cut short
 }
 
 export interface SessionGroup {

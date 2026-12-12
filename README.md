@@ -20,6 +20,8 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 - 🔵 **Unread replies**: a session that finished while you were elsewhere gets a blue dot, its group shows "N unread", and the dot clears when you open it.
 - 🌫️ **Fade**: closed sessions, and sessions idle for a while, are drawn faded, so the ones in use stand out.
 - 🏷️ **Real names**: each session shows the title Claude Code gave it, or the one you set.
+- 💬 **Where you left off**: hover a session to see your latest request in it and the end of Claude's latest answer.
+- ✅ **Open tasks per group** (optional, needs a Markdown task list in the workspace): each group shows how many open items of its area are left, and a **Today** section lists the day's items at the top. See [Tasks](#tasks).
 
 **Keep it organized**
 - 📁 **Groups** with their own emoji and color, and **subgroups** inside them (right-click → New Subgroup…, or type `Parent/Child` in Set Group). Drag a session onto a group to move it; rename a group, drag a group header to reorder it among its siblings, or right-click → Move Group Into… to nest it.
@@ -52,12 +54,37 @@ Then reload VS Code, open a workspace where you have used Claude Code, and click
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `sessionDesk.showGroupCounts` | `true` | Show counts next to group names ("(5)", "2 open · 7 closed"). Unread counts are always shown. |
+| `sessionDesk.showClosed` | `true` | Show the "Closed" sub-section inside each group. |
+| `sessionDesk.groupSessionPrompt` | `/rename {group}` | Prompt typed into the session opened by a group's "New Session in Group" button. |
 | `sessionDesk.fadeIdleAfterMinutes` | `10` | Fade a session idle for this many minutes. `0` turns off fading of idle sessions (closed ones are always faded). |
+| `sessionDesk.tasksFile` | empty | A Markdown task list, relative to the workspace folder or absolute. See "Tasks" below. Empty turns it off. |
+| `sessionDesk.todayHeading` | `Today` | The heading of the task list whose items go in the Today section. |
+
+## Tasks
+
+If you keep a Markdown task list in the workspace, Session Desk can show where each area stands, next to the sessions that work on it. Set `sessionDesk.tasksFile` (for example `"TODO.md"`).
+
+```markdown
+## Today
+- [ ] **Site · fix the menu**
+
+## Later
+- [ ] **12/01 · Site · write the launch post**: after the review.
+
+### Newsletter
+- [ ] **Pick the subject line**
+```
+
+- An open item (`- [ ]`) belongs to an area when the area is one of the parts of its bold lead, split on ` · `, or a heading above it. Case and accents are ignored.
+- A group shows the count of its area's open items ("2 tasks") and lists them when hovered. By default the area is the group's own name; right-click → **Link to Tasks Tag…** picks another.
+- The items under the "today" heading are listed in a **Today** section at the top of the list; a click opens the file at that line. They usually repeat items listed elsewhere, so they are not counted: the group shows "today" instead.
+- Done items (`- [x]`) are ignored. The file is never written.
 
 ## How it works
 
 - Sessions come from Claude Code's local transcripts in `~/.claude/projects/<encoded-workspace>/*.jsonl`.
 - Live status comes from the registry Claude Code keeps in `~/.claude/sessions`.
+- Hovering a session shows your latest request and the end of the latest answer, read from the same transcript.
 - Both are read-only. Titles are read only when a section is expanded and cached until the transcript changes, so large histories stay fast.
 - Your pins, names, groups, colors and emojis live in this extension's own VS Code storage.
 
