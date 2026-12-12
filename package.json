@@ -1,7 +1,7 @@
 {
   "name": "session-desk",
   "displayName": "Session Desk for Claude Code",
-  "description": "A desk for your Claude Code sessions: real names, live status, unread replies, groups with color and emoji, open tasks per group, pins and archive, in a sidebar.",
+  "description": "A desk for your Claude Code sessions: real names, live status, unread replies, groups with color and emoji, open tasks per group from a Markdown task list, pins and archive, in a sidebar.",
   "version": "1.1.0",
   "publisher": "lamimwork",
   "license": "MIT",

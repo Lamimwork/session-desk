@@ -20,6 +20,8 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 - 🔵 **Unread replies**: a session that finished while you were elsewhere gets a blue dot, its group shows "N unread", and the dot clears when you open it.
 - 🌫️ **Fade**: closed sessions, and sessions idle for a while, are drawn faded, so the ones in use stand out.
 - 🏷️ **Real names**: each session shows the title Claude Code gave it, or the one you set.
+- 💬 **Where you left off**: hover a session to see your latest request in it and the end of Claude's latest answer.
+- ✅ **Open tasks per group** (optional, needs a Markdown task list in the workspace): each group shows how many open items of its area are left, and a **Today** section lists the day's items at the top. See [Tasks](#tasks).
 
 **Keep it organized**
 - 📁 **Groups** with their own emoji and color, and **subgroups** inside them (right-click → New Subgroup…, or type `Parent/Child` in Set Group). Drag a session onto a group to move it; rename a group, drag a group header to reorder it among its siblings, or right-click → Move Group Into… to nest it.
