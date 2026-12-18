@@ -39,7 +39,7 @@ describe("buildSections with a group order", () => {
   it("lists custom groups in the saved order", () => {
     const s = (id: string) => ({ sessionId: id, mtimeMs: 1, title: id, filePath: id });
     const groups: Record<string, string> = { a: "Alpha", b: "Beta", c: "Gamma" };
-    const out = buildSections([s("a"), s("b"), s("c")], new Set(), () => true, (id) => groups[id], new Set(), ["Gamma", "Alpha"]);
+    const out = buildSections([s("a"), s("b"), s("c")], () => true, (id) => groups[id], new Set(), ["Gamma", "Alpha"]);
     expect(out.map((x) => x.label)).toEqual(["Gamma", "Alpha", "Beta"]);
   });
 });

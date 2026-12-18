@@ -26,7 +26,7 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 **Keep it organized**
 - 📁 **Groups** with their own emoji and color, and **subgroups** inside them (right-click → New Subgroup…, or type `Parent/Child` in Set Group). Drag a session onto a group to move it; rename a group, drag a group header to reorder it among its siblings, or right-click → Move Group Into… to nest it.
 - 📂 **Open and closed apart**: each group lists its open sessions first; closed ones wait in a collapsed "Closed" section.
-- 📌 **Pin** the sessions you always come back to.
+- ◆ **In progress**: mark the sessions that still hold unfinished work (hover → circle icon, or right-click; several at once with a multi-selection). They stay in their group, highlighted in yellow with "in progress", are never faded, never go into "Closed" or History even when closed, are never archived in bulk, and their group shows "◆ N in progress".
 - 🗄️ **Archive** a session, or everything older than a date in one go. Archived sessions keep their name, group and color.
 - ✏️ Rename, 🎨 color, 😀 emoji, 🔍 search, 🗑️ delete (to the trash), 📋 copy ID or transcript path.
 
@@ -47,13 +47,14 @@ npx @vscode/vsce package
 code --install-extension session-desk-1.0.0.vsix
 ```
 
-Then reload VS Code, open a workspace where you have used Claude Code, and click the pushpin icon in the activity bar. Hover a row for quick actions (rename, pin, delete); right-click for color, emoji, group, archive and copy.
+Then reload VS Code, open a workspace where you have used Claude Code, and click the pushpin icon in the activity bar. Hover a row for quick actions (rename, in progress, delete); right-click for color, emoji, group, archive and copy.
 
 ## Settings
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `sessionDesk.showGroupCounts` | `true` | Show counts next to group names ("(5)", "2 open · 7 closed"). Unread counts are always shown. |
+| `sessionDesk.onlyUnread` | `false` | Show only the sessions with an unread reply, archived ones included ("…" menu → Show Only Unread Sessions / Show All Sessions). |
 | `sessionDesk.showClosed` | `true` | Show the "Closed" sub-section inside each group. |
 | `sessionDesk.groupSessionPrompt` | `/rename {group}` | Prompt typed into the session opened by a group's "New Session in Group" button. |
 | `sessionDesk.fadeIdleAfterMinutes` | `10` | Fade a session idle for this many minutes. `0` turns off fading of idle sessions (closed ones are always faded). |

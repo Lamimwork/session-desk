@@ -18,8 +18,7 @@ describe("resolveDropAction", () => {
     expect(resolveDropAction({ kind: "group", key: "history" })).toEqual({ type: "clear" });
     expect(resolveDropAction({ kind: "group", key: "history:today" })).toEqual({ type: "clear" });
   });
-  it("ignores drops on pinned / date headers", () => {
-    expect(resolveDropAction({ kind: "group", key: "pinned" })).toEqual({ type: "ignore" });
+  it("ignores drops on date headers", () => {
     expect(resolveDropAction({ kind: "group", key: "today" })).toEqual({ type: "ignore" });
     expect(resolveDropAction({ kind: "group", key: "prev7" })).toEqual({ type: "ignore" });
   });

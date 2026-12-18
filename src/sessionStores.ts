@@ -2,7 +2,6 @@ import type { MementoLike } from "./types";
 import { KeyedStore } from "./keyedStore";
 import { SetStore } from "./setStore";
 import { NameStore } from "./nameStore";
-import { PinStore } from "./pinStore";
 
 export class EmojiStore extends KeyedStore {
   constructor(memento: MementoLike) { super(memento, "sessionEmojis"); }
@@ -15,6 +14,10 @@ export class GroupStore extends KeyedStore {
 }
 export class ArchiveStore extends SetStore {
   constructor(memento: MementoLike) { super(memento, "archivedSessions"); }
+}
+/** Sessions marked as holding work in progress: highlighted where they are, never faded or tucked away. */
+export class InProgressStore extends SetStore {
+  constructor(memento: MementoLike) { super(memento, "inProgressSessions"); }
 }
 /** Sessions that finished a reply the user has not opened yet. */
 export class UnreadStore extends SetStore {
@@ -41,7 +44,7 @@ export class GroupOrderStore {
 
 /** All per-session stores, passed together to the tree and commands. */
 export interface SessionStores {
-  pins: PinStore;
+  inProgress: InProgressStore;
   names: NameStore;
   emojis: EmojiStore;
   colors: ColorStore;

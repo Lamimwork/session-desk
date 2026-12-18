@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { displayName } from "../src/display";
 import { sessionLabel, groupLabel } from "../src/display";
 import { NameStore } from "../src/nameStore";
-import { PinStore } from "../src/pinStore";
-import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, GroupEmojiStore, GroupColorStore, GroupOrderStore, GroupTagStore } from "../src/sessionStores";
+import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, InProgressStore, GroupEmojiStore, GroupColorStore, GroupOrderStore, GroupTagStore } from "../src/sessionStores";
 import type { SessionStores } from "../src/sessionStores";
 import type { MementoLike, SessionMeta } from "../src/types";
 
@@ -35,7 +34,7 @@ describe("displayName", () => {
 function makeStores(): SessionStores {
   const m = fakeMemento();
   return {
-    pins: new PinStore(m),
+    inProgress: new InProgressStore(m),
     names: new NameStore(m),
     emojis: new EmojiStore(m),
     colors: new ColorStore(m),
