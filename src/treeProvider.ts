@@ -67,7 +67,10 @@ export class SessionsTreeProvider
 
   /** Record a group's expand/collapse so a refresh keeps it, instead of resetting to the default. */
   setGroupExpanded(key: string, expanded: boolean): void {
+    const before = this.expansion.get(key);
     this.expansion.set(key, expanded);
+    // A group's folder icon shows whether it is open: redraw when that changes.
+    if (before !== expanded) this.refresh();
   }
 
   /** Keep the expand/collapse state of a renamed group and its subgroups. */
@@ -202,7 +205,7 @@ export class SessionsTreeProvider
       if (hidden && counts) parts.push(`${openCount} open · ${closedCount} closed`);
       const all = [...shown, ...(hidden ?? [])];
       const inProgress = all.filter((s) => this.stores.inProgress.has(s.sessionId)).length;
-      if (inProgress) parts.push(`◆ ${inProgress} in progress`);
+      if (inProgress) parts.push(`◆ ${inProgress} wip`);
       const unread = all.filter((s) => this.stores.unread.has(s.sessionId)).length;
       if (unread) parts.push(`${unread} unread`);
       // A custom group also shows the open tasks of its tag in the tasks file.
@@ -216,7 +219,7 @@ export class SessionsTreeProvider
       if (custom) {
         item.tooltip = found && (found.open.length || found.today) ? groupTooltip(node.label, tag, found.open, found.today) : node.label;
         const color = this.stores.groupColors.get(node.label);
-        item.iconPath = new vscode.ThemeIcon("folder", color ? new vscode.ThemeColor(color) : undefined);
+        item.iconPath = new vscode.ThemeIcon(expanded ? "folder-opened" : "folder", color ? new vscode.ThemeColor(color) : undefined);
         item.resourceUri = groupUri(node.label);
       }
       // A group's "Closed" sub-section is faded like the closed sessions in it.
@@ -229,8 +232,9 @@ export class SessionsTreeProvider
     const live = this.liveStatuses()?.get(node.meta.sessionId);
     const relative = formatRelative(node.meta.mtimeMs, this.now());
     const liveLabel = live ? LIVE_LABEL[live.state] : undefined;
-    const status = liveLabel ? `${liveLabel} · ${relative}` : relative;
-    item.description = node.inProgress ? `in progress · ${status}` : status;
+    // Statuses in brackets, then the time: "[wip] [working] 5 min ago".
+    const tags = [node.inProgress ? "wip" : undefined, liveLabel].filter(Boolean).map((t) => `[${t}]`);
+    item.description = [...tags, relative].join(" ");
     item.tooltip = sessionTooltip(
       node.meta,
       liveLabel ? `${liveLabel}${live?.waitingFor ? ` (${live.waitingFor})` : ""}` : undefined,
