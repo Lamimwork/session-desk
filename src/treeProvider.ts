@@ -205,7 +205,7 @@ export class SessionsTreeProvider
       if (hidden && counts) parts.push(`${openCount} open · ${closedCount} closed`);
       const all = [...shown, ...(hidden ?? [])];
       const inProgress = all.filter((s) => this.stores.inProgress.has(s.sessionId)).length;
-      if (inProgress) parts.push(`◆ ${inProgress} in progress`);
+      if (inProgress) parts.push(`◆ ${inProgress} wip`);
       const unread = all.filter((s) => this.stores.unread.has(s.sessionId)).length;
       if (unread) parts.push(`${unread} unread`);
       // A custom group also shows the open tasks of its tag in the tasks file.
@@ -232,8 +232,9 @@ export class SessionsTreeProvider
     const live = this.liveStatuses()?.get(node.meta.sessionId);
     const relative = formatRelative(node.meta.mtimeMs, this.now());
     const liveLabel = live ? LIVE_LABEL[live.state] : undefined;
-    const status = liveLabel ? `${liveLabel} · ${relative}` : relative;
-    item.description = node.inProgress ? `in progress · ${status}` : status;
+    // Statuses in brackets, then the time: "[wip] [working] 5 min ago".
+    const tags = [node.inProgress ? "wip" : undefined, liveLabel].filter(Boolean).map((t) => `[${t}]`);
+    item.description = [...tags, relative].join(" ");
     item.tooltip = sessionTooltip(
       node.meta,
       liveLabel ? `${liveLabel}${live?.waitingFor ? ` (${live.waitingFor})` : ""}` : undefined,
