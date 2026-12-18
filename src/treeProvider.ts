@@ -19,10 +19,11 @@ const LIVE_ICON: Record<LiveStatus["state"], vscode.ThemeIcon> = {
   waiting: new vscode.ThemeIcon("bell-dot", new vscode.ThemeColor("charts.orange")),
   idle: new vscode.ThemeIcon("circle-filled", new vscode.ThemeColor("disabledForeground")),
 };
-const LIVE_LABEL: Record<LiveStatus["state"], string> = {
+/** Idle is the usual state, so it gets no words: the grey dot says it. */
+const LIVE_LABEL: Record<LiveStatus["state"], string | undefined> = {
   working: "working",
   waiting: "needs you",
-  idle: "idle",
+  idle: undefined,
 };
 
 const DND_MIME = "application/vnd.code.tree.sessionDesk";
@@ -227,11 +228,12 @@ export class SessionsTreeProvider
     item.resourceUri = sessionUri(node.meta.sessionId);
     const live = this.liveStatuses()?.get(node.meta.sessionId);
     const relative = formatRelative(node.meta.mtimeMs, this.now());
-    const status = live ? `${LIVE_LABEL[live.state]} · ${relative}` : relative;
+    const liveLabel = live ? LIVE_LABEL[live.state] : undefined;
+    const status = liveLabel ? `${liveLabel} · ${relative}` : relative;
     item.description = node.inProgress ? `in progress · ${status}` : status;
     item.tooltip = sessionTooltip(
       node.meta,
-      live ? `${LIVE_LABEL[live.state]}${live.waitingFor ? ` (${live.waitingFor})` : ""}` : undefined,
+      liveLabel ? `${liveLabel}${live?.waitingFor ? ` (${live.waitingFor})` : ""}` : undefined,
       this.stores.unread.has(node.meta.sessionId),
       node.inProgress,
     );

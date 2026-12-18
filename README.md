@@ -16,7 +16,7 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 ## Features
 
 **Know what's going on**
-- 🟢 **Live status**: each session shows if it is *working*, *needs you* or *idle*, read from Claude Code's live registry. The status bar counts them across all VS Code windows.
+- 🟢 **Live status**: each session shows if it is *working* or *needs you* (idle sessions just get a grey dot), read from Claude Code's live registry. The status bar counts them across all VS Code windows.
 - 🔵 **Unread replies**: a session that finished while you were elsewhere gets a blue dot, its group shows "N unread", and the dot clears when you open it.
 - 🌫️ **Fade**: closed sessions, and sessions idle for a while, are drawn faded, so the ones in use stand out.
 - 🏷️ **Real names**: each session shows the title Claude Code gave it, or the one you set.
