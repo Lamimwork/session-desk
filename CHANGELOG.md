@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- A group's folder icon shows whether it is open: an open folder when expanded, a closed one when collapsed, in the group's color. Easier to tell at a glance than the chevron alone.
+
 ## 1.2.1
 
 - Idle sessions no longer say "idle" in their row or tooltip: idle is the usual state, and the grey dot already shows it. "working" and "needs you" stay.
