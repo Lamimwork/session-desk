@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Idle sessions no longer say "idle" in their row or tooltip: idle is the usual state, and the grey dot already shows it. "working" and "needs you" stay.
+
 ## 1.2.0
 
 - **In progress** replaces **Pin**. Mark a session (hover → circle icon, or right-click → Mark as In Progress; works on a multi-selection) to flag that it still holds unfinished work. Unlike a pin, it does not move the session: it stays in its group, with its name in yellow, a ◆ badge and "in progress" before its status, and is never faded. A closed session in progress stays with the open ones of its group (or in Ungrouped) instead of "Closed" or History. Groups show "◆ N in progress"; Archive Old Sessions… leaves them alone.
