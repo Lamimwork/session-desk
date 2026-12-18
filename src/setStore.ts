@@ -16,7 +16,7 @@ export class SetStore {
   }
   async addMany(ids: string[]): Promise<void> {
     const current = this.list();
-    const added = ids.filter((id) => !current.includes(id));
+    const added = [...new Set(ids)].filter((id) => !current.includes(id));
     if (added.length > 0) await this.memento.update(this.key, [...current, ...added]);
   }
   async remove(id: string): Promise<void> {

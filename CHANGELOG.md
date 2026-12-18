@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- **In progress** replaces **Pin**. Mark a session (hover → circle icon, or right-click → Mark as In Progress; works on a multi-selection) to flag that it still holds unfinished work. Unlike a pin, it does not move the session: it stays in its group, with its name in yellow, a ◆ badge and "in progress" before its status, and is never faded. A closed session in progress stays with the open ones of its group (or in Ungrouped) instead of "Closed" or History. Groups show "◆ N in progress"; Archive Old Sessions… leaves them alone.
+- Removed: the Pinned section, the Pin/Unpin buttons and the pin sync from editor tabs. Old pins are not carried over.
+
 ## 1.1.0
 
 - **Open tasks per group**: point `sessionDesk.tasksFile` at a Markdown task list and each group shows how many open items (`- [ ] **Area · do the thing**`) carry its name, as a part of the bold lead or as a heading above the item ("3 tasks"). Hover the group for the list. A group whose name differs from the area: right-click → **Link to Tasks Tag…**. The link follows the group when it is renamed or moved.

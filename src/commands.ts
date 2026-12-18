@@ -59,7 +59,7 @@ export function registerCommands(
   onUnreadChange: () => void = () => {},
   tasksSource: { tasks: () => Task[] | undefined; file: () => string | undefined } = { tasks: () => undefined, file: () => undefined },
 ): void {
-  const { pins, names } = stores;
+  const { names } = stores;
   const refresh = () => provider.refresh();
   const markRead = async (ids: string[]) => {
     for (const id of ids) await stores.unread.remove(id);
@@ -100,11 +100,15 @@ export function registerCommands(
     vscode.commands.registerCommand("sessionDesk.sessions.open", (sessionId: string) => openAndTrack(sessionId)),
     vscode.commands.registerCommand("sessionDesk.sessions.new", () => openNewSession()),
     vscode.commands.registerCommand("sessionDesk.sessions.refresh", () => refresh()),
-    vscode.commands.registerCommand("sessionDesk.sessions.pin", async (node: { meta?: { sessionId: string } }) => {
-      if (node?.meta) { await pins.pin(node.meta.sessionId); refresh(); }
+    // Marking works on every selected row, so several sessions can be marked at once.
+    vscode.commands.registerCommand("sessionDesk.sessions.markInProgress", async (node: { meta?: { sessionId: string } }, selected?: { meta?: { sessionId: string } }[]) => {
+      const ids = (selected?.length ? selected : [node]).map((n) => n?.meta?.sessionId).filter((x): x is string => !!x);
+      if (ids.length) { await stores.inProgress.addMany(ids); refresh(); }
     }),
-    vscode.commands.registerCommand("sessionDesk.sessions.unpin", async (node: { meta?: { sessionId: string } }) => {
-      if (node?.meta) { await pins.unpin(node.meta.sessionId); refresh(); }
+    vscode.commands.registerCommand("sessionDesk.sessions.unmarkInProgress", async (node: { meta?: { sessionId: string } }, selected?: { meta?: { sessionId: string } }[]) => {
+      const ids = (selected?.length ? selected : [node]).map((n) => n?.meta?.sessionId).filter((x): x is string => !!x);
+      for (const id of ids) await stores.inProgress.remove(id);
+      if (ids.length) refresh();
     }),
     vscode.commands.registerCommand("sessionDesk.sessions.rename", async (node: { meta?: { sessionId: string; title: string } }) => {
       if (!node?.meta) return;
@@ -126,7 +130,7 @@ export function registerCommands(
       if (pick !== "Delete") return;
       try {
         await vscode.workspace.fs.delete(vscode.Uri.file(node.meta.filePath), { useTrash: true });
-        await pins.unpin(node.meta.sessionId);
+        await stores.inProgress.remove(node.meta.sessionId);
         await names.clear(node.meta.sessionId);
         await stores.emojis.clear(node.meta.sessionId);
         await stores.colors.clear(node.meta.sessionId);
@@ -335,7 +339,7 @@ export function registerCommands(
       if (input === undefined || normalizePath(input) === "") return;
       const path = `${parent}${SEP}${normalizePath(input)}`;
       // A group shows up once it holds a session, so pick the sessions that go in it.
-      const sessions = (await load()).filter((x) => !stores.archive.has(x.sessionId) && !pins.has(x.sessionId));
+      const sessions = (await load()).filter((x) => !stores.archive.has(x.sessionId));
       const items = sessions
         .map((sm) => ({
           label: sessionLabel(sm, stores),
@@ -412,7 +416,7 @@ export function registerCommands(
       }
       const stale = staleSessions(
         await load(), days, Date.now(), isOpen,
-        new Set(pins.list()), new Set(stores.archive.list()),
+        new Set(stores.inProgress.list()), new Set(stores.archive.list()),
       );
       if (stale.length === 0) {
         void vscode.window.showInformationMessage(`No sessions unused for more than ${days} days.`);
@@ -421,7 +425,7 @@ export function registerCommands(
       const ARCHIVE = "Archive";
       const confirm = await vscode.window.showWarningMessage(
         `Archive ${stale.length} session${stale.length === 1 ? "" : "s"} not used for more than ${days} days? ` +
-          "Open and pinned sessions are kept. Archived sessions keep their group and can be unarchived.",
+          "Open sessions and sessions in progress are kept. Archived sessions keep their group and can be unarchived.",
         { modal: true },
         ARCHIVE,
       );

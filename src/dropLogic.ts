@@ -19,7 +19,7 @@ export function resolveDropAction(target: DropTarget): DropAction {
     if (target.key === "ungrouped" || target.key === "history" || target.key.startsWith(HISTORY_PREFIX)) return { type: "clear" };
     if (target.key.startsWith(GROUP_PREFIX)) return { type: "set", group: target.key.slice(GROUP_PREFIX.length) };
     if (target.key.startsWith(CLOSED_PREFIX)) return { type: "set", group: target.key.slice(CLOSED_PREFIX.length) };
-    return { type: "ignore" }; // pinned / date buckets are not custom groups
+    return { type: "ignore" }; // date buckets are not custom groups
   }
   // dropped onto a session: adopt that session's group (or clear if it has none)
   return target.group ? { type: "set", group: target.group } : { type: "clear" };

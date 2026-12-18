@@ -4,9 +4,8 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { encodeProjectDir } from "./pathEncoder";
 import { listSessions, TitleCache } from "./sessionScanner";
-import { PinStore } from "./pinStore";
 import { NameStore } from "./nameStore";
-import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, GroupEmojiStore, GroupColorStore, GroupOrderStore, GroupTagStore } from "./sessionStores";
+import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, InProgressStore, GroupEmojiStore, GroupColorStore, GroupOrderStore, GroupTagStore } from "./sessionStores";
 import type { SessionStores } from "./sessionStores";
 import { SessionsTreeProvider, TODAY_KEY } from "./treeProvider";
 import { registerCommands } from "./commands";
@@ -33,7 +32,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const dir = folder ? projectsDirFor(folder.uri.fsPath) : undefined;
 
   const stores: SessionStores = {
-    pins: new PinStore(context.globalState),
+    inProgress: new InProgressStore(context.globalState),
     names: new NameStore(context.globalState),
     emojis: new EmojiStore(context.globalState),
     colors: new ColorStore(context.globalState),
@@ -77,7 +76,7 @@ export function activate(context: vscode.ExtensionContext): void {
     { dispose: () => clearInterval(fadeTick) },
   );
 
-  const tabSync = registerTabSync(context, stores.pins, provider);
+  const tabSync = registerTabSync(context);
 
   /** Of the given sessions, those of this workspace that are on screen right now. */
   const onScreen = async (ids: string[]): Promise<Set<string>> => {

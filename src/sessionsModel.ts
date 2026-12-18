@@ -26,14 +26,12 @@ const DATE_GROUPS: { key: DateBucket; label: string }[] = [
 
 /**
  * Build an ordered list of groups. Archived sessions are removed from the normal
- * groups and collected into a trailing "Archived" group. Pinned sessions come first
- * (if any) and never appear elsewhere. If any non-pinned session has a custom group,
+ * groups and collected into a trailing "Archived" group. If any session has a custom group,
  * switch to group mode (custom groups in the user's order, then Ungrouped); otherwise use
  * date buckets. Items within every group are mtime-descending.
  */
 export function buildGroups(
   sessions: SessionMeta[],
-  pinned: Set<string>,
   nowMs: number,
   groupOf: (sessionId: string) => string | undefined = () => undefined,
   archived: Set<string> = new Set<string>(),
@@ -42,11 +40,7 @@ export function buildGroups(
   const sorted = [...sessions].sort((a, b) => b.mtimeMs - a.mtimeMs);
   const live = sorted.filter((s) => !archived.has(s.sessionId));
   const groups: SessionGroup[] = [];
-
-  const pinnedItems = live.filter((s) => pinned.has(s.sessionId));
-  if (pinnedItems.length > 0) groups.push({ key: "pinned", label: "Pinned", items: pinnedItems });
-
-  const rest = live.filter((s) => !pinned.has(s.sessionId));
+  const rest = live;
 
   if (rest.some((s) => groupOf(s.sessionId))) {
     groups.push(...groupTree(rest, groupOf, groupOrder, (path, inGroup) => ({ key: `group:${path}`, label: path, items: inGroup })));
@@ -108,30 +102,26 @@ function groupTree<T extends SessionGroup>(
 /**
  * Build the tree when Claude Code's live registry is available, so open and
  * closed sessions can be told apart:
- * - Pinned (open or closed), first;
  * - each custom group (in the user's order, new ones alphabetically) with its open sessions, closed ones in `closed`,
  *   and its subgroups (paths "Parent/Child") in `subgroups`;
  * - Ungrouped: open sessions with no group;
  * - History: closed sessions with no group;
  * - Archived, last.
- * Empty sections are omitted. Items are mtime-descending.
+ * A session in `inProgress` stays with the open ones even when closed, so it is
+ * never tucked into "Closed" or History. Empty sections are omitted. Items are mtime-descending.
  */
 export function buildSections(
   sessions: SessionMeta[],
-  pinned: Set<string>,
-  isOpen: (sessionId: string) => boolean,
+  isOpenSession: (sessionId: string) => boolean,
   groupOf: (sessionId: string) => string | undefined = () => undefined,
   archived: Set<string> = new Set<string>(),
   groupOrder: string[] = [],
+  inProgress: Set<string> = new Set<string>(),
 ): Section[] {
   const sorted = [...sessions].sort((a, b) => b.mtimeMs - a.mtimeMs);
-  const live = sorted.filter((s) => !archived.has(s.sessionId));
+  const rest = sorted.filter((s) => !archived.has(s.sessionId));
   const out: Section[] = [];
-
-  const pinnedItems = live.filter((s) => pinned.has(s.sessionId));
-  if (pinnedItems.length > 0) out.push({ key: "pinned", label: "Pinned", items: pinnedItems });
-
-  const rest = live.filter((s) => !pinned.has(s.sessionId));
+  const isOpen = (id: string) => isOpenSession(id) || inProgress.has(id);
   out.push(...groupTree<Section>(rest, groupOf, groupOrder, (path, inGroup) => ({
     key: `group:${path}`,
     label: path,
@@ -153,17 +143,17 @@ export function buildSections(
 
 /**
  * Sessions to archive in bulk: not used for more than `days` days, and not
- * open, pinned or already archived.
+ * open, in progress or already archived.
  */
 export function staleSessions(
   sessions: SessionMeta[],
   days: number,
   nowMs: number,
   isOpen: (sessionId: string) => boolean,
-  pinned: Set<string>,
+  inProgress: Set<string>,
   archived: Set<string>,
 ): SessionMeta[] {
   const cutoff = nowMs - days * DAY_MS;
   return sessions.filter((s) =>
-    s.mtimeMs < cutoff && !isOpen(s.sessionId) && !pinned.has(s.sessionId) && !archived.has(s.sessionId));
+    s.mtimeMs < cutoff && !isOpen(s.sessionId) && !inProgress.has(s.sessionId) && !archived.has(s.sessionId));
 }

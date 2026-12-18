@@ -84,10 +84,13 @@ export class SessionDecorations implements vscode.FileDecorationProvider {
     if (kind === "session" && this.stores.unread.has(rest)) {
       return new vscode.FileDecoration("●", "Unread reply", new vscode.ThemeColor("charts.blue"));
     }
+    if (kind === "session" && this.stores.inProgress.has(rest)) {
+      // In progress: a colored name and a mark, open or closed, idle or not.
+      return new vscode.FileDecoration("◆", "In progress", new vscode.ThemeColor("charts.yellow"));
+    }
     if (kind === "session") {
       const minutes = vscode.workspace.getConfiguration("sessionDesk").get<number>("fadeIdleAfterMinutes", 10);
-      // Pinned sessions are never faded, open or closed.
-      if (isFaded(rest, this.liveStatuses(), this.stores.pins.has(rest), this.now(), minutes * 60_000)) {
+      if (isFaded(rest, this.liveStatuses(), false, this.now(), minutes * 60_000)) {
         return new vscode.FileDecoration(undefined, undefined, new vscode.ThemeColor("disabledForeground"));
       }
     }

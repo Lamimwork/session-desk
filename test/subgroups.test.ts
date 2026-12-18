@@ -58,7 +58,7 @@ describe("nested groups in the tree", () => {
   const sessions = [s("a", 4), s("b", 3), s("c", 2), s("d", 1), s("e", 0)];
 
   it("builds the hierarchy with open and closed sessions at each level", () => {
-    const out = buildSections(sessions, new Set(), (id) => id !== "c", groupOf);
+    const out = buildSections(sessions, (id) => id !== "c", groupOf);
     expect(out.map((x) => x.key)).toEqual(["group:Home", "group:Work", "ungrouped"]);
     const home = out[0];
     expect(home.items).toEqual([]);
@@ -74,14 +74,14 @@ describe("nested groups in the tree", () => {
   });
 
   it("nests without the live registry too", () => {
-    const out = buildGroups(sessions, new Set(), 10, groupOf);
+    const out = buildGroups(sessions, 10, groupOf);
     expect(out.map((x) => x.key)).toEqual(["group:Home", "group:Work", "ungrouped"]);
     expect(out[1].subgroups?.[0].subgroups?.[0].items.map((x) => x.sessionId)).toEqual(["c"]);
   });
 
   it("orders subgroups among their siblings", () => {
     const g: Record<string, string> = { a: "P/x", b: "P/y" };
-    const out = buildSections([s("a", 1), s("b", 2)], new Set(), () => true, (id) => g[id], new Set(), ["P/y"]);
+    const out = buildSections([s("a", 1), s("b", 2)], () => true, (id) => g[id], new Set(), ["P/y"]);
     expect(out[0].subgroups?.map((x) => x.label)).toEqual(["P/y", "P/x"]);
   });
 });

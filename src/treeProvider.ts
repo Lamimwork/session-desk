@@ -31,7 +31,7 @@ const GROUP_DND_MIME = "application/vnd.code.tree.sessionDesk.group";
 
 type Node =
   | { kind: "group"; key: string; label: string; children: SessionMeta[]; closed?: SessionMeta[]; dated?: boolean; subgroups?: Section[] }
-  | { kind: "session"; meta: SessionMeta; pinned: boolean; archived: boolean }
+  | { kind: "session"; meta: SessionMeta; inProgress: boolean; archived: boolean }
   | { kind: "today"; tasks: Task[] }
   | { kind: "task"; task: Task }
   | { kind: "empty"; label: string };
@@ -78,11 +78,10 @@ export class SessionsTreeProvider
 
   /** Paths of the custom groups shown in this workspace, parents included (unordered). */
   async visibleGroups(): Promise<string[]> {
-    const pinned = new Set(this.stores.pins.list());
     const archived = new Set(this.stores.archive.list());
     const names = new Set<string>();
     for (const s of await this.load()) {
-      if (pinned.has(s.sessionId) || archived.has(s.sessionId)) continue;
+      if (archived.has(s.sessionId)) continue;
       const g = this.stores.groups.get(s.sessionId);
       if (g) names.add(g);
     }
@@ -179,7 +178,7 @@ export class SessionsTreeProvider
       return item;
     }
     if (node.kind === "group") {
-      const def = node.key === "pinned" || node.key === "today" || node.key === "ungrouped" || node.key.startsWith("group:");
+      const def = node.key === "today" || node.key === "ungrouped" || node.key.startsWith("group:");
       const expanded = this.expansion.get(node.key) ?? def;
       const state = expanded ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
       const custom = node.key.startsWith("group:");
@@ -187,14 +186,21 @@ export class SessionsTreeProvider
       // A custom group's header counts its open sessions and its closed ones separately.
       const counts = vscode.workspace.getConfiguration("sessionDesk").get<boolean>("showGroupCounts", true);
       // Counts include the sessions in subgroups.
-      const open = [...node.children, ...nestedOpen(node.subgroups)];
-      const closed = node.closed ? [...node.closed, ...nestedClosed(node.subgroups)] : undefined;
-      const item = closed || !counts
+      const shown = [...node.children, ...nestedOpen(node.subgroups)];
+      const hidden = node.closed ? [...node.closed, ...nestedClosed(node.subgroups)] : undefined;
+      // Sessions in progress are listed with the open ones even when closed; count them as closed.
+      const liveNow = this.liveStatuses();
+      const openCount = liveNow ? shown.filter((s) => liveNow.has(s.sessionId)).length : shown.length;
+      const closedCount = hidden ? hidden.length + shown.length - openCount : 0;
+      const item = hidden || !counts
         ? new vscode.TreeItem(name, state)
-        : new vscode.TreeItem(`${name} (${open.length})`, state);
+        : new vscode.TreeItem(`${name} (${shown.length})`, state);
       const parts: string[] = [];
-      if (closed && counts) parts.push(`${open.length} open · ${closed.length} closed`);
-      const unread = [...open, ...(closed ?? [])].filter((s) => this.stores.unread.has(s.sessionId)).length;
+      if (hidden && counts) parts.push(`${openCount} open · ${closedCount} closed`);
+      const all = [...shown, ...(hidden ?? [])];
+      const inProgress = all.filter((s) => this.stores.inProgress.has(s.sessionId)).length;
+      if (inProgress) parts.push(`◆ ${inProgress} in progress`);
+      const unread = all.filter((s) => this.stores.unread.has(s.sessionId)).length;
       if (unread) parts.push(`${unread} unread`);
       // A custom group also shows the open tasks of its tag in the tasks file.
       const tasks = custom ? this.tasks() : undefined;
@@ -219,22 +225,28 @@ export class SessionsTreeProvider
     item.resourceUri = sessionUri(node.meta.sessionId);
     const live = this.liveStatuses()?.get(node.meta.sessionId);
     const relative = formatRelative(node.meta.mtimeMs, this.now());
-    item.description = live ? `${LIVE_LABEL[live.state]} · ${relative}` : relative;
+    const status = live ? `${LIVE_LABEL[live.state]} · ${relative}` : relative;
+    item.description = node.inProgress ? `in progress · ${status}` : status;
     item.tooltip = sessionTooltip(
       node.meta,
       live ? `${LIVE_LABEL[live.state]}${live.waitingFor ? ` (${live.waitingFor})` : ""}` : undefined,
       this.stores.unread.has(node.meta.sessionId),
+      node.inProgress,
     );
-    item.contextValue = node.archived ? "archivedSession" : node.pinned ? "pinnedSession" : "unpinnedSession";
+    item.contextValue = node.archived
+      ? (node.inProgress ? "archivedInProgressSession" : "archivedSession")
+      : node.inProgress ? "inProgressSession" : "plainSession";
     item.iconPath = live
       ? LIVE_ICON[live.state]
-      : new vscode.ThemeIcon(
-        node.archived ? "archive" : node.pinned ? "pinned" : "comment-discussion",
-        // Closed (registry known, session not in it): fade the icon along with the name.
-        // Pinned and unread sessions are never faded.
-        this.liveStatuses() && !node.pinned && !this.stores.unread.has(node.meta.sessionId)
-          ? new vscode.ThemeColor("disabledForeground") : undefined,
-      );
+      : node.inProgress && !node.archived
+        ? new vscode.ThemeIcon("circle-large-filled", new vscode.ThemeColor("charts.yellow"))
+        : new vscode.ThemeIcon(
+          node.archived ? "archive" : "comment-discussion",
+          // Closed (registry known, session not in it): fade the icon along with the name.
+          // Unread sessions are never faded.
+          this.liveStatuses() && !this.stores.unread.has(node.meta.sessionId)
+            ? new vscode.ThemeColor("disabledForeground") : undefined,
+        );
     item.command = { command: "sessionDesk.sessions.open", title: "Open Session", arguments: [node.meta.sessionId] };
     return item;
   }
@@ -251,12 +263,12 @@ export class SessionsTreeProvider
       const out: Node[] = (node.subgroups ?? []).map((g) => groupNode(g));
       // Titles are read only here, when a section is expanded.
       const children = await this.titles.fill(node.children);
-      const pinnedSet = new Set(this.stores.pins.list());
+      const inProgressSet = new Set(this.stores.inProgress.list());
       const archivedSet = new Set(this.stores.archive.list());
       out.push(...children.map((meta): Node => ({
         kind: "session",
         meta,
-        pinned: pinnedSet.has(meta.sessionId),
+        inProgress: inProgressSet.has(meta.sessionId),
         archived: archivedSet.has(meta.sessionId),
       })));
       const showClosed = vscode.workspace.getConfiguration("sessionDesk").get<boolean>("showClosed", true);
@@ -267,7 +279,7 @@ export class SessionsTreeProvider
     }
     const sessions = await this.load();
     if (sessions.length === 0) return [{ kind: "empty", label: "No sessions for this workspace" }];
-    const pinned = new Set(this.stores.pins.list());
+    const inProgress = new Set(this.stores.inProgress.list());
     const groupOf = (id: string) => this.stores.groups.get(id);
     const archived = new Set(this.stores.archive.list());
     const live = this.liveStatuses();
@@ -276,21 +288,22 @@ export class SessionsTreeProvider
     const top: Node[] = todays.length ? [{ kind: "today", tasks: todays }] : [];
     if (!live) {
       // No live registry: open and closed can't be told apart, keep the original layout.
-      return [...top, ...buildGroups(sessions, pinned, this.now(), groupOf, archived, this.stores.groupOrder.list())
+      return [...top, ...buildGroups(sessions, this.now(), groupOf, archived, this.stores.groupOrder.list())
         .map((g) => groupNode(g))];
     }
-    return [...top, ...buildSections(sessions, pinned, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list())
+    return [...top, ...buildSections(sessions, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list(), inProgress)
       .map((g) => groupNode(g))];
   }
 }
 
 /** A session's hover: what it had before, plus the latest request and the end of the latest answer. */
-function sessionTooltip(meta: SessionMeta, live: string | undefined, unread: boolean): vscode.MarkdownString {
+function sessionTooltip(meta: SessionMeta, live: string | undefined, unread: boolean, inProgress: boolean): vscode.MarkdownString {
   const md = new vscode.MarkdownString();
   const line = (text: string) => { md.appendText(text); md.appendMarkdown("  \n"); };
   line(meta.title);
   line(meta.sessionId);
   if (live) line(live);
+  if (inProgress) line("◆ In progress");
   if (unread) line("Unread reply");
   if (meta.lastPrompt) { md.appendMarkdown("\n**Last request**  \n"); md.appendText(meta.lastPrompt); md.appendMarkdown("\n"); }
   if (meta.lastReply) { md.appendMarkdown("\n**Last reply**  \n"); md.appendText(meta.lastReply); md.appendMarkdown("\n"); }
