@@ -153,9 +153,9 @@
       "view/item/context": [
         { "command": "sessionDesk.sessions.rename", "when": "view == sessionDesk.sessions && viewItem =~ /Session$/", "group": "inline@1" },
         { "command": "sessionDesk.sessions.markInProgress", "when": "view == sessionDesk.sessions && (viewItem == plainSession || viewItem == archivedSession)", "group": "inline@2" },
-        { "command": "sessionDesk.sessions.unmarkInProgress", "when": "view == sessionDesk.sessions && viewItem =~ /InProgressSession$/", "group": "inline@2" },
+        { "command": "sessionDesk.sessions.unmarkInProgress", "when": "view == sessionDesk.sessions && (viewItem == inProgressSession || viewItem == archivedInProgressSession)", "group": "inline@2" },
         { "command": "sessionDesk.sessions.markInProgress", "when": "view == sessionDesk.sessions && (viewItem == plainSession || viewItem == archivedSession)", "group": "1_read@2" },
-        { "command": "sessionDesk.sessions.unmarkInProgress", "when": "view == sessionDesk.sessions && viewItem =~ /InProgressSession$/", "group": "1_read@2" },
+        { "command": "sessionDesk.sessions.unmarkInProgress", "when": "view == sessionDesk.sessions && (viewItem == inProgressSession || viewItem == archivedInProgressSession)", "group": "1_read@2" },
         { "command": "sessionDesk.sessions.delete", "when": "view == sessionDesk.sessions && viewItem =~ /Session$/", "group": "inline@3" },
         { "command": "sessionDesk.sessions.setColor", "when": "view == sessionDesk.sessions && viewItem =~ /Session$/", "group": "2_customize@1" },
         { "command": "sessionDesk.sessions.setEmoji", "when": "view == sessionDesk.sessions && viewItem =~ /Session$/", "group": "2_customize@2" },
