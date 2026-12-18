@@ -62,6 +62,14 @@ export function activate(context: vscode.ExtensionContext): void {
   treeView.onDidExpandElement((e) => { const k = expansionKey(e.element); if (k) provider.setGroupExpanded(k, true); });
   treeView.onDidCollapseElement((e) => { const k = expansionKey(e.element); if (k) provider.setGroupExpanded(k, false); });
   context.subscriptions.push(treeView);
+  // A note next to the view's title while the list is filtered.
+  const showFilter = () => {
+    treeView.description = vscode.workspace.getConfiguration("sessionDesk").get<boolean>("onlyUnread", false) ? "unread only" : undefined;
+  };
+  showFilter();
+  context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => {
+    if (e.affectsConfiguration("sessionDesk.onlyUnread")) showFilter();
+  }));
   void importLegacyState(context).then((done) => { if (done) provider.refresh(); }, () => undefined);
 
   // Label colors and the unread badge are drawn by a decoration provider.

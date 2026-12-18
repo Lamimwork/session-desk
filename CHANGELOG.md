@@ -3,6 +3,7 @@
 ## 1.2.0
 
 - **In progress** replaces **Pin**. Mark a session (hover → circle icon, or right-click → Mark as In Progress; works on a multi-selection) to flag that it still holds unfinished work. Unlike a pin, it does not move the session: it stays in its group, with its name in yellow, a ◆ badge and "in progress" before its status, and is never faded. A closed session in progress stays with the open ones of its group (or in Ungrouped) instead of "Closed" or History. Groups show "◆ N in progress"; Archive Old Sessions… leaves them alone.
+- **Show Only Unread Sessions** in the view's "…" menu (setting `sessionDesk.onlyUnread`): the list shows just the sessions with an unread reply, archived ones included, newest first; "unread only" appears next to the view's title. **Show All Sessions** brings the full list back.
 - Removed: the Pinned section, the Pin/Unpin buttons and the pin sync from editor tabs. Old pins are not carried over.
 
 ## 1.1.0

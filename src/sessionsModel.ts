@@ -141,6 +141,11 @@ export function buildSections(
   return out;
 }
 
+/** The sessions with an unread reply, archived ones included, newest first. */
+export function unreadSessions(sessions: SessionMeta[], unread: Set<string>): SessionMeta[] {
+  return sessions.filter((s) => unread.has(s.sessionId)).sort((a, b) => b.mtimeMs - a.mtimeMs);
+}
+
 /**
  * Sessions to archive in bulk: not used for more than `days` days, and not
  * open, in progress or already archived.

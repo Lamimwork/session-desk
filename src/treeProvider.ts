@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import type { SessionMeta } from "./types";
-import { buildGroups, buildSections, byDate, type Section } from "./sessionsModel";
+import { buildGroups, buildSections, byDate, unreadSessions, type Section } from "./sessionsModel";
 import { TitleCache } from "./sessionScanner";
 import { formatRelative } from "./relativeTime";
 import { sessionLabel, groupLabel } from "./display";
@@ -38,6 +38,8 @@ type Node =
 
 /** Expansion key of the "Today" section (the tasks file's items for today). */
 export const TODAY_KEY = "tasksToday";
+/** Key of the single section shown when the list is filtered to unread sessions. */
+const UNREAD_KEY = "unreadOnly";
 
 export class SessionsTreeProvider
   implements vscode.TreeDataProvider<Node>, vscode.TreeDragAndDropController<Node>
@@ -178,7 +180,7 @@ export class SessionsTreeProvider
       return item;
     }
     if (node.kind === "group") {
-      const def = node.key === "today" || node.key === "ungrouped" || node.key.startsWith("group:");
+      const def = node.key === UNREAD_KEY || node.key === "today" || node.key === "ungrouped" || node.key.startsWith("group:");
       const expanded = this.expansion.get(node.key) ?? def;
       const state = expanded ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
       const custom = node.key.startsWith("group:");
@@ -279,6 +281,13 @@ export class SessionsTreeProvider
     }
     const sessions = await this.load();
     if (sessions.length === 0) return [{ kind: "empty", label: "No sessions for this workspace" }];
+    if (vscode.workspace.getConfiguration("sessionDesk").get<boolean>("onlyUnread", false)) {
+      // Filtered: one flat section with every unread session, archived ones included.
+      const unread = unreadSessions(sessions, new Set(this.stores.unread.list()));
+      return unread.length
+        ? [{ kind: "group", key: UNREAD_KEY, label: "Unread", children: unread }]
+        : [{ kind: "empty", label: "No unread sessions" }];
+    }
     const inProgress = new Set(this.stores.inProgress.list());
     const groupOf = (id: string) => this.stores.groups.get(id);
     const archived = new Set(this.stores.archive.list());

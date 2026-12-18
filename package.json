@@ -44,6 +44,11 @@
           "default": "/rename {group}",
           "description": "Prompt typed into the new Claude Code session opened by a group's \"New Session in Group\" button. {group} becomes the group's name (a subgroup's own name, without its parent)."
         },
+        "sessionDesk.onlyUnread": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show only the sessions with an unread reply, archived ones included, in a single list. Toggle it from the view's \"…\" menu."
+        },
         "sessionDesk.fadeIdleAfterMinutes": {
           "type": "number",
           "default": 10,
@@ -98,6 +103,8 @@
       { "command": "sessionDesk.view.showCounts", "title": "Show Group Counts", "category": "Session Desk" },
       { "command": "sessionDesk.view.hideClosed", "title": "Hide Closed Sessions", "category": "Session Desk" },
       { "command": "sessionDesk.view.showClosed", "title": "Show Closed Sessions", "category": "Session Desk" },
+      { "command": "sessionDesk.view.onlyUnread", "title": "Show Only Unread Sessions", "category": "Session Desk" },
+      { "command": "sessionDesk.view.allSessions", "title": "Show All Sessions", "category": "Session Desk" },
       { "command": "sessionDesk.sessions.markAllRead", "title": "Mark All as Read", "category": "Session Desk", "icon": "$(check-all)" },
       { "command": "sessionDesk.groups.setEmoji", "title": "Set Group Emoji", "category": "Session Desk", "icon": "$(smiley)" },
       { "command": "sessionDesk.groups.setColor", "title": "Set Group Color", "category": "Session Desk", "icon": "$(symbol-color)" },
@@ -144,7 +151,9 @@
         { "command": "sessionDesk.sessions.search", "when": "view == sessionDesk.sessions", "group": "navigation@1" },
         { "command": "sessionDesk.sessions.archiveOld", "when": "view == sessionDesk.sessions", "group": "navigation@2" },
         { "command": "sessionDesk.sessions.refresh", "when": "view == sessionDesk.sessions", "group": "navigation@3" },
-        { "command": "sessionDesk.sessions.markAllRead", "when": "view == sessionDesk.sessions", "group": "1_unread" },
+        { "command": "sessionDesk.sessions.markAllRead", "when": "view == sessionDesk.sessions", "group": "1_unread@1" },
+        { "command": "sessionDesk.view.onlyUnread", "when": "view == sessionDesk.sessions && !config.sessionDesk.onlyUnread", "group": "1_unread@2" },
+        { "command": "sessionDesk.view.allSessions", "when": "view == sessionDesk.sessions && config.sessionDesk.onlyUnread", "group": "1_unread@2" },
         { "command": "sessionDesk.view.hideCounts", "when": "view == sessionDesk.sessions && config.sessionDesk.showGroupCounts", "group": "2_view" },
         { "command": "sessionDesk.view.showCounts", "when": "view == sessionDesk.sessions && !config.sessionDesk.showGroupCounts", "group": "2_view" },
         { "command": "sessionDesk.view.hideClosed", "when": "view == sessionDesk.sessions && config.sessionDesk.showClosed", "group": "2_view" },

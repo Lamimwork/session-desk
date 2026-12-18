@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildGroups, bucketOf, buildSections, byDate, staleSessions } from "../src/sessionsModel";
+import { buildGroups, bucketOf, buildSections, byDate, staleSessions, unreadSessions } from "../src/sessionsModel";
 import type { SessionMeta } from "../src/types";
 
 const now = new Date(2026, 5, 16, 15, 0, 0).getTime();
@@ -155,5 +155,12 @@ describe("staleSessions", () => {
     ];
     const out = staleSessions(sessions, 14, now, (id) => id === "staleOpen", new Set(["staleInProgress"]), new Set(["staleArchived"]));
     expect(out.map((x) => x.sessionId)).toEqual(["stale"]);
+  });
+});
+
+describe("unreadSessions", () => {
+  it("keeps only unread sessions, archived ones included, newest first", () => {
+    const sessions = [s("a", startOfToday + 1), s("b", startOfToday + 3), s("c", startOfToday + 2)];
+    expect(unreadSessions(sessions, new Set(["a", "b"])).map((x) => x.sessionId)).toEqual(["b", "a"]);
   });
 });

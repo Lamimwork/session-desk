@@ -54,6 +54,7 @@ Then reload VS Code, open a workspace where you have used Claude Code, and click
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `sessionDesk.showGroupCounts` | `true` | Show counts next to group names ("(5)", "2 open · 7 closed"). Unread counts are always shown. |
+| `sessionDesk.onlyUnread` | `false` | Show only the sessions with an unread reply, archived ones included ("…" menu → Show Only Unread Sessions / Show All Sessions). |
 | `sessionDesk.showClosed` | `true` | Show the "Closed" sub-section inside each group. |
 | `sessionDesk.groupSessionPrompt` | `/rename {group}` | Prompt typed into the session opened by a group's "New Session in Group" button. |
 | `sessionDesk.fadeIdleAfterMinutes` | `10` | Fade a session idle for this many minutes. `0` turns off fading of idle sessions (closed ones are always faded). |
