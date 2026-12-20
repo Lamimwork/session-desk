@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Tasks panel: headings stand apart from items. "##" headings sit on a band with the sidebar header color, "###" headings take the accent color, and item text is no longer bold.
+
 ## 1.3.0
 
 - **📋 Tasks panel**: a second view under Sessions that shows the tasks file as a folding outline, faithful to the file: its headings in order, each with its open items and a count (🔴 for the urgent ones). Long items wrap instead of being cut; the rest of an item shows on one line and expands on click. Double-click an item to open the file at its line; paths in code spans and links open on click. Dated items under the "today" heading turn red once the date has passed. It updates on save, remembers which sections are folded, and never writes the file. Shown only when `sessionDesk.tasksFile` is set.

@@ -109,11 +109,14 @@ export class TasksPanel implements vscode.WebviewViewProvider {
   .chevron::before { content: "▾"; display: inline-block; width: 12px; color: var(--vscode-icon-foreground); }
   section.closed > .head .chevron::before { content: "▸"; }
   section.closed > .body { display: none; }
-  .title { flex: 1; font-weight: 600; }
-  .level-2 > .head .title { text-transform: uppercase; font-size: 0.85em; letter-spacing: 0.04em; }
-  .level-2 { margin-top: 6px; }
+  .title { flex: 1; font-weight: 700; }
+  /* Headings read as headings: a band for "##", the accent color for "###", plain-weight items below. */
+  .level-2 { margin-top: 10px; }
+  .level-2 > .head { padding: 4px; background: var(--vscode-sideBarSectionHeader-background, rgba(128,128,128,0.18)); border-top: 1px solid var(--vscode-sideBarSectionHeader-border, rgba(128,128,128,0.35)); border-radius: 2px; }
+  .level-2 > .head .title { text-transform: uppercase; font-size: 0.82em; letter-spacing: 0.06em; color: var(--vscode-sideBarSectionHeader-foreground, var(--vscode-foreground)); }
+  .level-3, .level-4 { margin-top: 4px; }
   .level-3 > .head, .level-4 > .head { padding-left: 10px; }
-  .level-3 > .head .title, .level-4 > .head .title { font-weight: 500; }
+  .level-3 > .head .title, .level-4 > .head .title { color: var(--vscode-textLink-foreground); }
   .level-3 .item, .level-4 .item { padding-left: calc(22px + var(--depth) * 14px); }
   .count { color: var(--vscode-descriptionForeground); font-size: 0.9em; white-space: nowrap; }
   .item { display: flex; gap: 6px; padding: 3px 0 3px calc(12px + var(--depth) * 14px); border-radius: 3px; }
@@ -121,7 +124,7 @@ export class TasksPanel implements vscode.WebviewViewProvider {
   .item.has-rest { cursor: pointer; }
   .box { color: var(--vscode-descriptionForeground); }
   .text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
-  .lead strong { font-weight: 600; }
+  .lead, .lead strong { font-weight: 400; }
   .rest { color: var(--vscode-descriptionForeground); font-size: 0.92em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
   .item.expanded .rest { -webkit-line-clamp: unset; display: block; }
   .item.overdue .lead { color: var(--vscode-errorForeground); }
