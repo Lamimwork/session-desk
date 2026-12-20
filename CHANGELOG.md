@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+- A closed wip session shows a grey ring the same size as the dot of an open session, instead of a larger yellow dot: the fill tells open from closed, and the size no longer jumps.
+
 ## 1.3.1
 
 - Tasks panel: headings stand apart from items. "##" headings sit on a band with the sidebar header color, "###" headings take the accent color, and item text is no longer bold.
