@@ -1,7 +1,8 @@
 # Changelog
 
-## 1.3.2
+## 1.4.0
 
+- **Set Emoji** (for a session or a group) opens a list to pick from instead of an empty box: about 60 emojis in sections (status, work, writing and media, topics, colors), searchable by name in English or Portuguese ("urgent", "bug", "foto"), with the ones already in use on top. Any other emoji can still be pasted in, and "Remove emoji" clears it.
 - A closed wip session shows a grey ring the same size as the dot of an open session, instead of a larger yellow dot: the fill tells open from closed, and the size no longer jumps.
 
 ## 1.3.1

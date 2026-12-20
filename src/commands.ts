@@ -6,8 +6,47 @@ import type { SessionStores } from "./sessionStores";
 import { SessionsTreeProvider } from "./treeProvider";
 import { staleSessions } from "./sessionsModel";
 import { GROUP_COLORS } from "./decorations";
+import { EMOJI_SECTIONS, emojisInUse } from "./emojiChoices";
 import { knownTags, type Task } from "./tasksFile";
 import { moveGroupBy, renameInAssignments, renameKey, renameInOrder, normalizePath, leafName, parentPath, allPaths, isWithin, SEP } from "./groupOrder";
+
+/**
+ * Pick an emoji from a searchable list (emojis already in use first), or type any other one.
+ * Resolves to the emoji, "" to clear, or undefined when dismissed.
+ */
+async function pickEmoji(title: string, current: string, inUse: string[]): Promise<string | undefined> {
+  type Item = vscode.QuickPickItem & { value?: string };
+  const keywords = new Map(EMOJI_SECTIONS.flatMap((s) => s.items.map((i) => [i.emoji, i.keywords] as const)));
+  const row = (emoji: string): Item => ({
+    label: emoji,
+    description: [emoji === current ? "current" : "", keywords.get(emoji) ?? ""].filter(Boolean).join(" · "),
+    value: emoji,
+  });
+  const sep = (label: string): Item => ({ label, kind: vscode.QuickPickItemKind.Separator });
+  const base: Item[] = [
+    ...(current ? [{ label: "$(close) Remove emoji", value: "" } as Item] : []),
+    ...(inUse.length ? [sep("In use"), ...inUse.map(row)] : []),
+    ...EMOJI_SECTIONS.flatMap((s) => [sep(s.title), ...s.items.filter((i) => !inUse.includes(i.emoji)).map((i) => row(i.emoji))]),
+  ];
+  return new Promise((resolve) => {
+    const qp = vscode.window.createQuickPick<Item>();
+    qp.title = title;
+    qp.placeholder = "Search by name (e.g. urgent, bug, foto), or paste any emoji";
+    qp.matchOnDescription = true;
+    qp.items = base;
+    // Text that is not a search word (an emoji pasted or typed with Win+.) can be used as is.
+    qp.onDidChangeValue((value) => {
+      const v = value.trim();
+      qp.items = v && !/^[\p{L}\p{N}\s-]+$/u.test(v)
+        ? [{ label: v, description: "use this", value: v, alwaysShow: true }, ...base]
+        : base;
+    });
+    let picked: string | undefined;
+    qp.onDidAccept(() => { picked = (qp.selectedItems[0] ?? qp.activeItems[0])?.value; qp.hide(); });
+    qp.onDidHide(() => { qp.dispose(); resolve(picked); });
+    qp.show();
+  });
+}
 
 const OFFICIAL_OPEN = "claude-vscode.editor.open";
 const OFFICIAL_NEW = "claude-vscode.newConversation";
@@ -187,7 +226,7 @@ export function registerCommands(
     vscode.commands.registerCommand("sessionDesk.sessions.setEmoji", async (node: { meta?: { sessionId: string } }) => {
       if (!node?.meta) return;
       const current = stores.emojis.get(node.meta.sessionId) ?? "";
-      const input = await vscode.window.showInputBox({ value: current, prompt: "Set emoji (leave empty to clear)" });
+      const input = await pickEmoji("Set Emoji", current, emojisInUse([...Object.values(stores.emojis.all()), ...Object.values(stores.groupEmojis.all())]));
       if (input === undefined) return;
       await stores.emojis.set(node.meta.sessionId, input);
       refresh();
@@ -259,7 +298,7 @@ export function registerCommands(
     vscode.commands.registerCommand("sessionDesk.groups.setEmoji", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;
       const current = stores.groupEmojis.get(node.label) ?? "";
-      const input = await vscode.window.showInputBox({ value: current, prompt: `Emoji for group "${node.label}" (leave empty to clear)` });
+      const input = await pickEmoji(`Emoji for group "${node.label}"`, current, emojisInUse([...Object.values(stores.groupEmojis.all()), ...Object.values(stores.emojis.all())]));
       if (input === undefined) return;
       await stores.groupEmojis.set(node.label, input);
       refresh();
