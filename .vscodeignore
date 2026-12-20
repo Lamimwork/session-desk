@@ -7,3 +7,6 @@ vitest.config.ts
 tsconfig.json
 docs/**
 **/*.map
+.github/**
+.gitignore
+*.vsix
