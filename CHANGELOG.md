@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- **Set Emoji** (for a session or a group) opens a list to pick from instead of an empty box: about 60 emojis in sections (status, work, writing and media, topics, colors), searchable by name in English or Portuguese ("urgent", "bug", "foto"), with the ones already in use on top. Any other emoji can still be pasted in, and "Remove emoji" clears it.
+- New activity bar icon: an owl, awake and watching your sessions, in place of the pushpin. One eye is a full dot and the other a ring: the open and closed wip marks.
+- A closed wip session shows a grey ring the same size as the dot of an open session, instead of a larger yellow dot: the fill tells open from closed, and the size no longer jumps.
+
 ## 1.3.1
 
 - Tasks panel: headings stand apart from items. "##" headings sit on a band with the sidebar header color, "###" headings take the accent color, and item text is no longer bold.

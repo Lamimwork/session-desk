@@ -2,7 +2,7 @@
   "name": "session-desk",
   "displayName": "Session Desk for Claude Code",
   "description": "A desk for your Claude Code sessions: real names, live status, unread replies, groups with color and emoji, open tasks per group from a Markdown task list, an in-progress mark and archive, in a sidebar.",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "publisher": "lamimwork",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -72,7 +72,7 @@
         {
           "id": "sessionDesk",
           "title": "Session Desk",
-          "icon": "media/pin.svg"
+          "icon": "media/owl.svg"
         }
       ]
     },

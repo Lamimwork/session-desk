@@ -48,7 +48,7 @@ npx @vscode/vsce package
 code --install-extension session-desk-*.vsix
 ```
 
-Then reload VS Code, open a workspace where you have used Claude Code, and click the pushpin icon in the activity bar. Hover a row for quick actions (rename, in progress, delete); right-click for color, emoji, group, archive and copy.
+Then reload VS Code, open a workspace where you have used Claude Code, and click the owl icon in the activity bar. Hover a row for quick actions (rename, in progress, delete); right-click for color, emoji, group, archive and copy.
 
 ## Settings
 

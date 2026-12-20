@@ -247,7 +247,7 @@ export class SessionsTreeProvider
     item.iconPath = live
       ? LIVE_ICON[live.state]
       : node.inProgress && !node.archived
-        ? new vscode.ThemeIcon("circle-large-filled", new vscode.ThemeColor("charts.yellow"))
+        ? new vscode.ThemeIcon("circle-outline", new vscode.ThemeColor("disabledForeground"))
         : new vscode.ThemeIcon(
           node.archived ? "archive" : "comment-discussion",
           // Closed (registry known, session not in it): fade the icon along with the name.
