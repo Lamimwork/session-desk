@@ -1,3 +1,5 @@
+<img src="media/icon.png" width="96" align="right" alt="Session Desk owl icon">
+
 # Session Desk for Claude Code
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)

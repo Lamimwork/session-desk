@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2
+
+- New Marketplace icon: the owl from the activity bar, in white on the same clay square, in place of the pushpin.
+
 ## 1.4.1
 
 - First release on the VS Code Marketplace (`lamimwork.session-desk`). No change in behavior.

@@ -2,7 +2,7 @@
   "name": "session-desk",
   "displayName": "Session Desk for Claude Code",
   "description": "A desk for your Claude Code sessions: real names, live status, unread replies, groups with color and emoji, open tasks per group from a Markdown task list, an in-progress mark and archive, in a sidebar.",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "publisher": "lamimwork",
   "license": "MIT",
   "pricing": "Free",
