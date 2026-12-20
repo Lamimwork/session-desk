@@ -2,7 +2,7 @@
   "name": "session-desk",
   "displayName": "Session Desk for Claude Code",
   "description": "A desk for your Claude Code sessions: real names, live status, unread replies, groups with color and emoji, open tasks per group from a Markdown task list, an in-progress mark and archive, in a sidebar.",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "publisher": "lamimwork",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -58,7 +58,7 @@
         "sessionDesk.tasksFile": {
           "type": "string",
           "default": "",
-          "description": "A Markdown task list (path relative to the workspace folder, or absolute). Its open items (\"- [ ] **Area · do the thing**\") are counted next to the group named after their area, and the ones under the \"today\" heading are listed in a Today section above the groups. Empty turns this off."
+          "description": "A Markdown task list (path relative to the workspace folder, or absolute). Its open items (\"- [ ] **Area · do the thing**\") are counted next to the group named after their area, and the ones under the \"today\" heading are listed in a Today section above the groups. The Tasks panel shows the whole file as an outline. Empty turns this off."
         },
         "sessionDesk.todayHeading": {
           "type": "string",
@@ -78,7 +78,8 @@
     },
     "views": {
       "sessionDesk": [
-        { "id": "sessionDesk.sessions", "name": "📌 Sessions" }
+        { "id": "sessionDesk.sessions", "name": "📌 Sessions" },
+        { "id": "sessionDesk.tasks", "type": "webview", "name": "📋 Tasks", "when": "sessionDesk.hasTasksFile" }
       ]
     },
     "commands": [
@@ -157,7 +158,8 @@
         { "command": "sessionDesk.view.hideCounts", "when": "view == sessionDesk.sessions && config.sessionDesk.showGroupCounts", "group": "2_view" },
         { "command": "sessionDesk.view.showCounts", "when": "view == sessionDesk.sessions && !config.sessionDesk.showGroupCounts", "group": "2_view" },
         { "command": "sessionDesk.view.hideClosed", "when": "view == sessionDesk.sessions && config.sessionDesk.showClosed", "group": "2_view" },
-        { "command": "sessionDesk.view.showClosed", "when": "view == sessionDesk.sessions && !config.sessionDesk.showClosed", "group": "2_view" }
+        { "command": "sessionDesk.view.showClosed", "when": "view == sessionDesk.sessions && !config.sessionDesk.showClosed", "group": "2_view" },
+        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.tasks", "group": "navigation@0" }
       ],
       "view/item/context": [
         { "command": "sessionDesk.sessions.rename", "when": "view == sessionDesk.sessions && viewItem =~ /Session$/", "group": "inline@1" },
