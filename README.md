@@ -27,9 +27,10 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 **Keep it organized**
 - 📁 **Groups** with their own emoji and color, and **subgroups** inside them (right-click → New Subgroup…, or type `Parent/Child` in Set Group). Drag a session onto a group to move it; rename a group, drag a group header to reorder it among its siblings, or right-click → Move Group Into… to nest it.
 - 📂 **Open and closed apart**: each group lists its open sessions first; closed ones wait in a collapsed "Closed" section.
-- ◆ **In progress**: mark the sessions that still hold unfinished work (hover → circle icon, or right-click; several at once with a multi-selection). They stay in their group, highlighted in yellow with a `[wip]` tag, are never faded, never go into "Closed" or History even when closed, are never archived in bulk, and their group shows "◆ N wip".
+- ◆ **In progress**: mark the sessions that still hold unfinished work (hover → circle icon, or right-click; several at once with a multi-selection). They stay in their group, marked with a yellow ◆ and a `[wip]` tag (a grey dot when open, a grey ring when closed), are never faded, never go into "Closed" or History even when closed, are never archived in bulk, and their group shows "◆ N wip".
 - 🗄️ **Archive** a session, or everything older than a date in one go. Archived sessions keep their name, group and color.
-- ✏️ Rename, 🎨 color, 😀 emoji, 🔍 search, 🗑️ delete (to the trash), 📋 copy ID or transcript path.
+- 😀 **Emoji picker**: Set Emoji (for a session or a group) opens a list of about 60 emojis in sections, searchable by name in English or Portuguese ("urgent", "bug", "foto"), with the ones you already use on top. Any other emoji can be pasted in.
+- ✏️ Rename, 🎨 color, 🔍 search, 🗑️ delete (to the trash), 📋 copy ID or transcript path.
 
 ## Requirements
 
