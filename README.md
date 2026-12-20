@@ -22,6 +22,7 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 - 🏷️ **Real names**: each session shows the title Claude Code gave it, or the one you set.
 - 💬 **Where you left off**: hover a session to see your latest request in it and the end of Claude's latest answer.
 - ✅ **Open tasks per group** (optional, needs a Markdown task list in the workspace): each group shows how many open items of its area are left, and a **Today** section lists the day's items at the top. See [Tasks](#tasks).
+- 📋 **Tasks panel**: the same task list as a folding outline below the sessions, one section per heading with its open-item count, urgent items flagged 🔴 and overdue ones in red. See [Tasks](#tasks).
 
 **Keep it organized**
 - 📁 **Groups** with their own emoji and color, and **subgroups** inside them (right-click → New Subgroup…, or type `Parent/Child` in Set Group). Drag a session onto a group to move it; rename a group, drag a group header to reorder it among its siblings, or right-click → Move Group Into… to nest it.
@@ -44,7 +45,7 @@ git clone https://github.com/Lamimwork/session-desk.git
 cd session-desk
 npm install
 npx @vscode/vsce package
-code --install-extension session-desk-1.0.0.vsix
+code --install-extension session-desk-*.vsix
 ```
 
 Then reload VS Code, open a workspace where you have used Claude Code, and click the pushpin icon in the activity bar. Hover a row for quick actions (rename, in progress, delete); right-click for color, emoji, group, archive and copy.
@@ -65,12 +66,14 @@ Then reload VS Code, open a workspace where you have used Claude Code, and click
 
 If you keep a Markdown task list in the workspace, Session Desk can show where each area stands, next to the sessions that work on it. Set `sessionDesk.tasksFile` (for example `"TODO.md"`).
 
+![Tasks panel](media/screenshots/tasks.png)
+
 ```markdown
 ## Today
 - [ ] **Site · fix the menu**
 
 ## Later
-- [ ] **12/01 · Site · write the launch post**: after the review.
+- [ ] 🔴 **01/12 · Site · write the launch post**: after the review.
 
 ### Newsletter
 - [ ] **Pick the subject line**
@@ -79,7 +82,7 @@ If you keep a Markdown task list in the workspace, Session Desk can show where e
 - An open item (`- [ ]`) belongs to an area when the area is one of the parts of its bold lead, split on ` · `, or a heading above it. Case and accents are ignored.
 - A group shows the count of its area's open items ("2 tasks") and lists them when hovered. By default the area is the group's own name; right-click → **Link to Tasks Tag…** picks another.
 - The items under the "today" heading are listed in a **Today** section at the top of the list; a click opens the file at that line. They usually repeat items listed elsewhere, so they are not counted: the group shows "today" instead.
-- The **📋 Tasks** panel, below the sessions, shows the whole file as an outline: its headings in file order, each folding, with a count of open items (🔴 counts the urgent ones). Long items wrap; the text after the bold lead shows on one line, and a click expands it. A double-click opens the file at the item; code spans that name a file or folder, and links, open on click. Overdue dated items under the "today" heading are red. Prose, done items and empty headings are left out, and it updates when the file is saved. Drag the panel anywhere, like any view.
+- The **📋 Tasks** panel, below the sessions, shows the whole file as an outline: its headings in file order, each folding, with a count of open items (🔴 counts the urgent ones). `##` headings sit on a band and `###` headings take the accent color. Long items wrap; the text after the bold lead shows on one line, and a click expands it. A double-click opens the file at the item; code spans that name a file or folder, and links, open on click. Items under the "today" heading whose bold lead starts with a past date (`DD/MM`) are red. Prose, done items and empty headings are left out, and it updates when the file is saved. Drag the panel anywhere, like any view.
 - Done items (`- [x]`) are ignored. The file is never written.
 
 ## How it works
