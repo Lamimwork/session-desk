@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- First release on the VS Code Marketplace (`lamimwork.session-desk`). No change in behavior.
+
 ## 1.4.0
 
 - **Set Emoji** (for a session or a group) opens a list to pick from instead of an empty box: about 60 emojis in sections (status, work, writing and media, topics, colors), searchable by name in English or Portuguese ("urgent", "bug", "foto"), with the ones already in use on top. Any other emoji can still be pasted in, and "Remove emoji" clears it.

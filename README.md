@@ -39,7 +39,13 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 
 ## Install
 
-Session Desk is not on the Marketplace. Build and install it from source:
+Install it from the Extensions view (search for **Session Desk**), or from the command line:
+
+```bash
+code --install-extension lamimwork.session-desk
+```
+
+To build it from source instead:
 
 ```bash
 git clone https://github.com/Lamimwork/session-desk.git
