@@ -79,6 +79,7 @@ If you keep a Markdown task list in the workspace, Session Desk can show where e
 - An open item (`- [ ]`) belongs to an area when the area is one of the parts of its bold lead, split on ` · `, or a heading above it. Case and accents are ignored.
 - A group shows the count of its area's open items ("2 tasks") and lists them when hovered. By default the area is the group's own name; right-click → **Link to Tasks Tag…** picks another.
 - The items under the "today" heading are listed in a **Today** section at the top of the list; a click opens the file at that line. They usually repeat items listed elsewhere, so they are not counted: the group shows "today" instead.
+- The **📋 Tasks** panel, below the sessions, shows the whole file as an outline: its headings in file order, each folding, with a count of open items (🔴 counts the urgent ones). Long items wrap; the text after the bold lead shows on one line, and a click expands it. A double-click opens the file at the item; code spans that name a file or folder, and links, open on click. Overdue dated items under the "today" heading are red. Prose, done items and empty headings are left out, and it updates when the file is saved. Drag the panel anywhere, like any view.
 - Done items (`- [x]`) are ignored. The file is never written.
 
 ## How it works

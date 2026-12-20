@@ -15,6 +15,8 @@ import { finishedTurns, sessionForTabLabel } from "./unread";
 import { SessionDecorations } from "./decorations";
 import { importLegacyState } from "./importState";
 import { parseTasks, type Task } from "./tasksFile";
+import { parseOutline, type OutlineSection } from "./tasksOutline";
+import { TasksPanel } from "./tasksPanel";
 
 /** How often to re-check the live registry, so sessions whose process died drop out. */
 const LIVE_POLL_MS = 5_000;
@@ -112,16 +114,30 @@ export function activate(context: vscode.ExtensionContext): void {
   registerCommands(context, stores, provider, loadWithTitles, tabSync.track, (id) => liveStatuses?.has(id) ?? false,
     () => renderStatus(), { tasks: () => tasks, file: () => tasksFile });
 
+  // The Tasks panel shows the whole file as an outline, next to the sessions.
+  const tasksPanel = new TasksPanel(context.workspaceState, () => tasksFile);
+  context.subscriptions.push(vscode.window.registerWebviewViewProvider("sessionDesk.tasks", tasksPanel));
+
   const readTasks = async () => {
     const file = tasksFile;
     let next: Task[] | undefined;
+    let outline: OutlineSection | undefined;
+    let error: string | undefined;
     if (file) {
       const heading = vscode.workspace.getConfiguration("sessionDesk").get<string>("todayHeading", "Today");
-      try { next = parseTasks(await fs.readFile(file, "utf8"), heading); } catch { next = undefined; }
+      try {
+        const text = await fs.readFile(file, "utf8");
+        next = parseTasks(text, heading);
+        outline = parseOutline(text, heading);
+      } catch {
+        next = undefined;
+        error = `Could not read ${file}.`;
+      }
     }
     if (file !== tasksFile) return; // the setting changed while reading
     tasks = next;
     provider.refresh();
+    tasksPanel.update(outline, error);
   };
   let tasksWatcher: vscode.Disposable | undefined;
   let tasksPending: ReturnType<typeof setTimeout> | undefined;
