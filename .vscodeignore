@@ -10,3 +10,4 @@ docs/**
 .github/**
 .gitignore
 *.vsix
+media/social-preview.png
