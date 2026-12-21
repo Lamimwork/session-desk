@@ -347,7 +347,7 @@ export function registerCommands(
         void vscode.window.showInformationMessage("Set \"sessionDesk.tasksFile\" to a Markdown task list first.");
         return;
       }
-      // From a Today row the argument is the task's line; from a menu it is a tree node, or nothing.
+      // A number is a line to open the file at; from a menu the argument is a tree node, or nothing.
       const line = typeof arg === "number" ? arg : undefined;
       try {
         const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(file));

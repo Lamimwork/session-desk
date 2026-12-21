@@ -23,7 +23,7 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 - 🌫️ **Fade**: closed sessions, and sessions idle for a while, are drawn faded, so the ones in use stand out.
 - 🏷️ **Real names**: each session shows the title Claude Code gave it, or the one you set.
 - 💬 **Where you left off**: hover a session to see your latest request in it and the end of Claude's latest answer.
-- ✅ **Open tasks per group** (optional, needs a Markdown task list in the workspace): each group shows how many open items of its area are left, and a **Today** section lists the day's items at the top. See [Tasks](#tasks).
+- ✅ **Open tasks per group** (optional, needs a Markdown task list in the workspace): each group shows how many open items of its area are left, and "today" when one of the day's items is its own. See [Tasks](#tasks).
 - 📋 **Tasks panel**: the same task list as a folding outline below the sessions, one section per heading with its open-item count, urgent items flagged 🔴 and overdue ones in red. See [Tasks](#tasks).
 
 **Keep it organized**
@@ -57,7 +57,7 @@ npx @vscode/vsce package
 code --install-extension session-desk-*.vsix
 ```
 
-Then reload VS Code, open a workspace where you have used Claude Code, and click the owl icon in the activity bar. Hover a row for quick actions (rename, in progress, delete); right-click for color, emoji, group, archive and copy.
+Then reload VS Code, open a workspace where you have used Claude Code, and click the owl icon in the activity bar. Hover a row for quick actions (rename, in progress, delete); right-click for color, emoji, group, archive and copy. New session, search, unread, view and archive options are in the view's "…" menu.
 
 ## Settings
 
@@ -69,7 +69,7 @@ Then reload VS Code, open a workspace where you have used Claude Code, and click
 | `sessionDesk.groupSessionPrompt` | `/rename {group}` | Prompt typed into the session opened by a group's "New Session in Group" button. |
 | `sessionDesk.fadeIdleAfterMinutes` | `10` | Fade a session idle for this many minutes. `0` turns off fading of idle sessions (closed ones are always faded). |
 | `sessionDesk.tasksFile` | empty | A Markdown task list, relative to the workspace folder or absolute. See "Tasks" below. Empty turns it off. |
-| `sessionDesk.todayHeading` | `Today` | The heading of the task list whose items go in the Today section. |
+| `sessionDesk.todayHeading` | `Today` | The heading of the task list that holds the day's items. |
 
 ## Tasks
 
@@ -90,7 +90,7 @@ If you keep a Markdown task list in the workspace, Session Desk can show where e
 
 - An open item (`- [ ]`) belongs to an area when the area is one of the parts of its bold lead, split on ` · `, or a heading above it. Case and accents are ignored.
 - A group shows the count of its area's open items ("2 tasks") and lists them when hovered. By default the area is the group's own name; right-click → **Link to Tasks Tag…** picks another.
-- The items under the "today" heading are listed in a **Today** section at the top of the list; a click opens the file at that line. They usually repeat items listed elsewhere, so they are not counted: the group shows "today" instead.
+- The items under the "today" heading usually repeat items listed elsewhere, so they are not counted: the group shows "today" instead.
 - The **📋 Tasks** panel, below the sessions, shows the whole file as an outline: its headings in file order, each folding, with a count of open items (🔴 counts the urgent ones). `##` headings sit on a band and `###` headings take the accent color. Long items wrap; the text after the bold lead shows on one line, and a click expands it. A double-click opens the file at the item; code spans that name a file or folder, and links, open on click. Items under the "today" heading whose bold lead starts with a past date (`DD/MM`) are red. Prose, done items and empty headings are left out, and it updates when the file is saved. Drag the panel anywhere, like any view.
 - Done items (`- [x]`) are ignored. The file is never written.
 

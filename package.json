@@ -2,7 +2,7 @@
   "name": "session-desk",
   "displayName": "Session Desk for Claude Code",
   "description": "A desk for your Claude Code sessions: real names, live status, unread replies, groups with color and emoji, open tasks per group from a Markdown task list, an in-progress mark and archive, in a sidebar.",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "publisher": "lamimwork",
   "license": "MIT",
   "pricing": "Free",
@@ -59,12 +59,12 @@
         "sessionDesk.tasksFile": {
           "type": "string",
           "default": "",
-          "description": "A Markdown task list (path relative to the workspace folder, or absolute). Its open items (\"- [ ] **Area · do the thing**\") are counted next to the group named after their area, and the ones under the \"today\" heading are listed in a Today section above the groups. The Tasks panel shows the whole file as an outline. Empty turns this off."
+          "description": "A Markdown task list (path relative to the workspace folder, or absolute). Its open items (\"- [ ] **Area · do the thing**\") are counted next to the group named after their area, and the Tasks panel shows the whole file as an outline. Empty turns this off."
         },
         "sessionDesk.todayHeading": {
           "type": "string",
           "default": "Today",
-          "description": "The heading of the tasks file whose items are listed in the Today section. They are not counted in the groups."
+          "description": "The heading of the tasks file that holds the day's items. They are not counted in the groups (a group with one of them shows \"today\"), and in the Tasks panel their dates turn red once past."
         }
       }
     },
@@ -149,17 +149,17 @@
         { "command": "sessionDesk.tasks.open", "when": "sessionDesk.hasTasksFile" }
       ],
       "view/title": [
-        { "command": "sessionDesk.sessions.new", "when": "view == sessionDesk.sessions", "group": "navigation@0" },
-        { "command": "sessionDesk.sessions.search", "when": "view == sessionDesk.sessions", "group": "navigation@1" },
-        { "command": "sessionDesk.sessions.archiveOld", "when": "view == sessionDesk.sessions", "group": "navigation@2" },
-        { "command": "sessionDesk.sessions.refresh", "when": "view == sessionDesk.sessions", "group": "navigation@3" },
-        { "command": "sessionDesk.sessions.markAllRead", "when": "view == sessionDesk.sessions", "group": "1_unread@1" },
-        { "command": "sessionDesk.view.onlyUnread", "when": "view == sessionDesk.sessions && !config.sessionDesk.onlyUnread", "group": "1_unread@2" },
-        { "command": "sessionDesk.view.allSessions", "when": "view == sessionDesk.sessions && config.sessionDesk.onlyUnread", "group": "1_unread@2" },
-        { "command": "sessionDesk.view.hideCounts", "when": "view == sessionDesk.sessions && config.sessionDesk.showGroupCounts", "group": "2_view" },
-        { "command": "sessionDesk.view.showCounts", "when": "view == sessionDesk.sessions && !config.sessionDesk.showGroupCounts", "group": "2_view" },
-        { "command": "sessionDesk.view.hideClosed", "when": "view == sessionDesk.sessions && config.sessionDesk.showClosed", "group": "2_view" },
-        { "command": "sessionDesk.view.showClosed", "when": "view == sessionDesk.sessions && !config.sessionDesk.showClosed", "group": "2_view" },
+        { "command": "sessionDesk.sessions.new", "when": "view == sessionDesk.sessions", "group": "1_session@1" },
+        { "command": "sessionDesk.sessions.search", "when": "view == sessionDesk.sessions", "group": "1_session@2" },
+        { "command": "sessionDesk.sessions.markAllRead", "when": "view == sessionDesk.sessions", "group": "2_unread@1" },
+        { "command": "sessionDesk.view.onlyUnread", "when": "view == sessionDesk.sessions && !config.sessionDesk.onlyUnread", "group": "2_unread@2" },
+        { "command": "sessionDesk.view.allSessions", "when": "view == sessionDesk.sessions && config.sessionDesk.onlyUnread", "group": "2_unread@2" },
+        { "command": "sessionDesk.view.hideCounts", "when": "view == sessionDesk.sessions && config.sessionDesk.showGroupCounts", "group": "3_view@1" },
+        { "command": "sessionDesk.view.showCounts", "when": "view == sessionDesk.sessions && !config.sessionDesk.showGroupCounts", "group": "3_view@1" },
+        { "command": "sessionDesk.view.hideClosed", "when": "view == sessionDesk.sessions && config.sessionDesk.showClosed", "group": "3_view@2" },
+        { "command": "sessionDesk.view.showClosed", "when": "view == sessionDesk.sessions && !config.sessionDesk.showClosed", "group": "3_view@2" },
+        { "command": "sessionDesk.sessions.archiveOld", "when": "view == sessionDesk.sessions", "group": "4_maintain@1" },
+        { "command": "sessionDesk.sessions.refresh", "when": "view == sessionDesk.sessions", "group": "4_maintain@2" },
         { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.tasks", "group": "navigation@0" }
       ],
       "view/item/context": [
@@ -187,8 +187,7 @@
         { "command": "sessionDesk.groups.newSubgroup", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "1_rename@2" },
         { "command": "sessionDesk.groups.moveInto", "when": "view == sessionDesk.sessions && viewItem == customGroup", "group": "3_order@3" },
         { "command": "sessionDesk.groups.linkTasksTag", "when": "view == sessionDesk.sessions && viewItem == customGroup && sessionDesk.hasTasksFile", "group": "4_tasks@1" },
-        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.sessions && viewItem == customGroup && sessionDesk.hasTasksFile", "group": "4_tasks@2" },
-        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.sessions && viewItem == tasksSection", "group": "inline@0" }
+        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.sessions && viewItem == customGroup && sessionDesk.hasTasksFile", "group": "4_tasks@2" }
       ]
     }
   },
