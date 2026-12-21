@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0
+
+- The sessions header is down to its title: New Session, Search, Archive Old Sessions… and Refresh moved into the "…" menu, which now reads in four parts (session · unread · view · maintenance).
+- The Today section at the top of the sessions list is gone: the Tasks panel already shows the day's items. Groups still show "today" when one of them is theirs, and `sessionDesk.todayHeading` still names that heading.
+
 ## 1.4.2
 
 - New Marketplace icon: the owl from the activity bar, in white on the same clay square, in place of the pushpin.

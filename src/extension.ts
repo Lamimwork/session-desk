@@ -7,7 +7,7 @@ import { listSessions, TitleCache } from "./sessionScanner";
 import { NameStore } from "./nameStore";
 import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, InProgressStore, GroupEmojiStore, GroupColorStore, GroupOrderStore, GroupTagStore } from "./sessionStores";
 import type { SessionStores } from "./sessionStores";
-import { SessionsTreeProvider, TODAY_KEY } from "./treeProvider";
+import { SessionsTreeProvider } from "./treeProvider";
 import { registerCommands } from "./commands";
 import { registerTabSync } from "./tabSync";
 import { readLiveStatuses, statusKey, type LiveStatus } from "./liveStatus";
@@ -60,7 +60,7 @@ export function activate(context: vscode.ExtensionContext): void {
     dragAndDropController: provider,
     canSelectMany: true,
   });
-  const expansionKey = (n: { kind: string; key?: string }) => (n.kind === "group" ? n.key : n.kind === "today" ? TODAY_KEY : undefined);
+  const expansionKey = (n: { kind: string; key?: string }) => (n.kind === "group" ? n.key : undefined);
   treeView.onDidExpandElement((e) => { const k = expansionKey(e.element); if (k) provider.setGroupExpanded(k, true); });
   treeView.onDidCollapseElement((e) => { const k = expansionKey(e.element); if (k) provider.setGroupExpanded(k, false); });
   context.subscriptions.push(treeView);
