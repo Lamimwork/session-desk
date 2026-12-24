@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { finishedTurns, sessionForTabLabel } from "../src/unread";
+import { finishedTurns, readOnScreen, sessionForTabLabel } from "../src/unread";
 import type { LiveStatus } from "../src/liveStatus";
 
 const m = (o: Record<string, LiveStatus["state"]>) =>
@@ -33,5 +33,17 @@ describe("sessionForTabLabel", () => {
   it("gives up on ambiguous or empty labels", () => {
     expect(sessionForTabLabel("Same name", titles)).toBeUndefined();
     expect(sessionForTabLabel("", titles)).toBeUndefined();
+  });
+});
+
+describe("readOnScreen", () => {
+  it("reads what is on screen", () => {
+    expect(readOnScreen(new Set(["a"]), new Set())).toEqual(["a"]);
+  });
+  it("keeps a session marked unread by hand until it leaves the screen and comes back", () => {
+    const kept = new Set(["a"]);
+    expect(readOnScreen(new Set(["a", "b"]), kept)).toEqual(["b"]);
+    expect(readOnScreen(new Set(), kept)).toEqual([]);
+    expect(readOnScreen(new Set(["a"]), kept)).toEqual(["a"]);
   });
 });

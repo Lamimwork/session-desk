@@ -8,7 +8,7 @@ import { staleSessions } from "./sessionsModel";
 import { GROUP_COLORS } from "./decorations";
 import { EMOJI_SECTIONS, emojisInUse } from "./emojiChoices";
 import { knownTags, type Task } from "./tasksFile";
-import { moveGroupBy, renameInAssignments, renameKey, renameInOrder, normalizePath, leafName, parentPath, allPaths, isWithin, SEP } from "./groupOrder";
+import { renameInAssignments, renameKey, renameInOrder, normalizePath, leafName, parentPath, allPaths, isWithin, SEP } from "./groupOrder";
 
 /**
  * Pick an emoji from a searchable list (emojis already in use first), or type any other one.
@@ -50,6 +50,8 @@ async function pickEmoji(title: string, current: string, inUse: string[]): Promi
 
 const OFFICIAL_OPEN = "claude-vscode.editor.open";
 const OFFICIAL_NEW = "claude-vscode.newConversation";
+const FEEDBACK_URL = "https://github.com/Lamimwork/session-desk/issues/new/choose";
+const REVIEW_URL = "https://marketplace.visualstudio.com/items?itemName=lamimwork.session-desk&ssr=false#review-details";
 
 /** Start a new Claude Code session via the official extension (with a fallback). */
 export async function openNewSession(): Promise<void> {
@@ -96,6 +98,7 @@ export function registerCommands(
   track: (sessionId: string) => void,
   isOpen: (sessionId: string) => boolean = () => false,
   onUnreadChange: () => void = () => {},
+  keepUnread: (ids: string[]) => Promise<void> = async () => {},
   tasksSource: { tasks: () => Task[] | undefined; file: () => string | undefined } = { tasks: () => undefined, file: () => undefined },
 ): void {
   const { names } = stores;
@@ -281,6 +284,14 @@ export function registerCommands(
       const ids = (all ?? [node]).map((n) => n?.meta?.sessionId).filter((id): id is string => !!id);
       if (ids.length) await markRead(ids);
     }),
+    vscode.commands.registerCommand("sessionDesk.sessions.markUnread", async (node: { meta?: { sessionId: string } }, all?: { meta?: { sessionId: string } }[]) => {
+      const ids = (all ?? [node]).map((n) => n?.meta?.sessionId).filter((id): id is string => !!id);
+      if (!ids.length) return;
+      await keepUnread(ids);
+      await stores.unread.addMany(ids);
+      onUnreadChange();
+      refresh();
+    }),
     vscode.commands.registerCommand("sessionDesk.view.hideCounts", () =>
       vscode.workspace.getConfiguration("sessionDesk").update("showGroupCounts", false, vscode.ConfigurationTarget.Global)),
     vscode.commands.registerCommand("sessionDesk.view.showCounts", () =>
@@ -356,6 +367,8 @@ export function registerCommands(
         void vscode.window.showErrorMessage(`Could not open the tasks file: ${e instanceof Error ? e.message : String(e)}`);
       }
     }),
+    vscode.commands.registerCommand("sessionDesk.feedback.send", () => vscode.env.openExternal(vscode.Uri.parse(FEEDBACK_URL))),
+    vscode.commands.registerCommand("sessionDesk.feedback.rate", () => vscode.env.openExternal(vscode.Uri.parse(REVIEW_URL))),
     vscode.commands.registerCommand("sessionDesk.groups.rename", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;
       const from = node.label;
@@ -429,11 +442,11 @@ export function registerCommands(
     }),
     vscode.commands.registerCommand("sessionDesk.groups.moveUp", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;
-      await provider.saveGroupOrder(moveGroupBy(await provider.siblings(node.label), node.label, -1));
+      await provider.moveGroup(node.label, -1);
     }),
     vscode.commands.registerCommand("sessionDesk.groups.moveDown", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;
-      await provider.saveGroupOrder(moveGroupBy(await provider.siblings(node.label), node.label, 1));
+      await provider.moveGroup(node.label, 1);
     }),
     vscode.commands.registerCommand("sessionDesk.sessions.archiveOld", async () => {
       const CUSTOM = "Custom…";

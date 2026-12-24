@@ -16,6 +16,16 @@ export function finishedTurns(
   return out;
 }
 
+/**
+ * Unread sessions that count as read because they are on screen. The ones in
+ * `kept` were marked unread by hand while on screen: they stay unread until they
+ * leave the screen, and are dropped from `kept` (in place) when they do.
+ */
+export function readOnScreen(seen: Set<string>, kept: Set<string>): string[] {
+  for (const id of [...kept]) if (!seen.has(id)) kept.delete(id);
+  return [...seen].filter((id) => !kept.has(id));
+}
+
 const strip = (t: string) => t.trim().replace(/(…|\.\.\.)$/, "").trim();
 
 /** Same title, allowing either side to be cut short with an ellipsis. */
