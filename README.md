@@ -38,7 +38,7 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 
 **Keep it organized**
 - 📁 **Groups** with their own emoji and color, and **subgroups** inside them (right-click → New Subgroup…, or type `Parent/Child` in Set Group). Drag a session onto a group to move it; rename a group, drag a group header to reorder it among its siblings, or right-click → Move Group Into… to nest it.
-- 🔼 **Collapsed groups on top**: a group you collapse moves above the expanded ones, and a subgroup does the same inside its parent. Group names are shown in capitals, so folders and sessions are easy to tell apart.
+- 🔼 **Collapsed groups on top**: a group you collapse moves above the expanded ones, and a subgroup does the same inside its parent.
 - 📂 **Open and closed apart**: each group lists its open sessions first; closed ones wait in a collapsed "Closed" section.
 - ◆ **In progress**: mark the sessions that still hold unfinished work (hover → circle icon, or right-click; several at once with a multi-selection). They stay in their group, marked with a yellow ◆ and a `[wip]` tag (a grey dot when open, a grey ring when closed), are never faded, never go into "Closed" or History even when closed, are never archived in bulk, and their group shows "◆ N wip".
 - 🗄️ **Archive** a session, or everything older than a date in one go. Archived sessions keep their name, group and color.

@@ -208,7 +208,7 @@ export class SessionsTreeProvider
       if (custom) {
         item.tooltip = found && (found.open.length || found.today) ? groupTooltip(node.label, tag, found.open, found.today) : node.label;
         const color = this.stores.groupColors.get(node.label);
-        item.iconPath = new vscode.ThemeIcon(expanded ? "folder-opened" : "folder", color ? new vscode.ThemeColor(color) : undefined);
+        item.iconPath = new vscode.ThemeIcon(expanded ? "session-desk-folder-open" : "session-desk-folder", color ? new vscode.ThemeColor(color) : undefined);
         item.resourceUri = groupUri(node.label);
       }
       // A group's "Closed" sub-section is faded like the closed sessions in it.

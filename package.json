@@ -16,6 +16,10 @@
   "homepage": "https://github.com/Lamimwork/session-desk#readme",
   "main": "./dist/extension.js",
   "contributes": {
+    "icons": {
+      "session-desk-folder": { "description": "Collapsed group", "default": { "fontPath": "media/icons.woff", "fontCharacter": "\\E001" } },
+      "session-desk-folder-open": { "description": "Expanded group", "default": { "fontPath": "media/icons.woff", "fontCharacter": "\\E002" } }
+    },
     "colors": [
       { "id": "sessionDesk.pink", "description": "Group color: pink", "defaults": { "dark": "#F48FB1", "light": "#C2185B", "highContrast": "#F48FB1", "highContrastLight": "#C2185B" } },
       { "id": "sessionDesk.magenta", "description": "Group color: magenta", "defaults": { "dark": "#E040FB", "light": "#AA00C8", "highContrast": "#E040FB", "highContrastLight": "#AA00C8" } },
