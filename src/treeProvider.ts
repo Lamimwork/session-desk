@@ -8,7 +8,7 @@ import { sessionUri, groupUri, closedSectionUri } from "./decorations";
 import type { SessionStores } from "./sessionStores";
 import { resolveDropAction, type DropTarget } from "./dropLogic";
 import type { LiveStatus } from "./liveStatus";
-import { moveGroupTo, allPaths, siblingsOf, parentPath, isWithin, renamePath, leafName } from "./groupOrder";
+import { moveGroupTo, moveGroupBy, collapsedFirst, allPaths, siblingsOf, parentPath, isWithin, renamePath, leafName } from "./groupOrder";
 import { tasksFor, tasksSummary, type Task } from "./tasksFile";
 
 /** A group's tooltip lists this many of its open tasks. */
@@ -69,6 +69,22 @@ export class SessionsTreeProvider
     if (before !== expanded) this.refresh();
   }
 
+  /** Custom groups start expanded. */
+  private isGroupExpanded(path: string): boolean {
+    return this.expansion.get(`group:${path}`) ?? true;
+  }
+
+  /** Collapsed custom groups above their siblings; Ungrouped, History and Archived keep their places below. */
+  private arrange(sections: Section[]): Section[] {
+    return collapsedFirst(sections, (s) => s.key.startsWith("group:") && !this.isGroupExpanded(s.label));
+  }
+
+  /** Move a group one step among its siblings in the same state (collapsed or expanded). */
+  async moveGroup(path: string, delta: -1 | 1): Promise<void> {
+    const expanded = this.isGroupExpanded(path);
+    await this.saveGroupOrder(moveGroupBy(await this.siblings(path), path, delta, (g) => this.isGroupExpanded(g) === expanded));
+  }
+
   /** Keep the expand/collapse state of a renamed group and its subgroups. */
   renameGroupKey(from: string, to: string): void {
     for (const [key, v] of [...this.expansion]) {
@@ -90,7 +106,7 @@ export class SessionsTreeProvider
     return allPaths(names);
   }
 
-  /** The groups shown next to `path` (same parent), top to bottom. */
+  /** The groups shown next to `path` (same parent), in the saved order. */
   async siblings(path: string): Promise<string[]> {
     return siblingsOf(path, await this.visibleGroups(), this.stores.groupOrder.list());
   }
@@ -214,9 +230,11 @@ export class SessionsTreeProvider
       this.stores.unread.has(node.meta.sessionId),
       node.inProgress,
     );
-    item.contextValue = node.archived
+    // The menus in package.json match on this: "<kind>Session:<read|unread>".
+    const kind = node.archived
       ? (node.inProgress ? "archivedInProgressSession" : "archivedSession")
       : node.inProgress ? "inProgressSession" : "plainSession";
+    item.contextValue = `${kind}:${this.stores.unread.has(node.meta.sessionId) ? "unread" : "read"}`;
     item.iconPath = live
       ? LIVE_ICON[live.state]
       : node.inProgress && !node.archived
@@ -240,7 +258,7 @@ export class SessionsTreeProvider
           .map((b) => ({ kind: "group", key: `${node.key}:${b.key}`, label: b.label, children: b.items }));
       }
       // Subgroups first, like folders; then the group's own sessions.
-      const out: Node[] = (node.subgroups ?? []).map((g) => groupNode(g));
+      const out: Node[] = this.arrange(node.subgroups ?? []).map((g) => groupNode(g));
       // Titles are read only here, when a section is expanded.
       const children = await this.titles.fill(node.children);
       const inProgressSet = new Set(this.stores.inProgress.list());
@@ -272,10 +290,10 @@ export class SessionsTreeProvider
     const live = this.liveStatuses();
     if (!live) {
       // No live registry: open and closed can't be told apart, keep the original layout.
-      return buildGroups(sessions, this.now(), groupOf, archived, this.stores.groupOrder.list())
+      return this.arrange(buildGroups(sessions, this.now(), groupOf, archived, this.stores.groupOrder.list()))
         .map((g) => groupNode(g));
     }
-    return buildSections(sessions, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list(), inProgress)
+    return this.arrange(buildSections(sessions, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list(), inProgress))
       .map((g) => groupNode(g));
   }
 }

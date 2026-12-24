@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sortGroups, moveGroupBy, moveGroupTo, renameInAssignments, renameKey, renameInOrder } from "../src/groupOrder";
+import { sortGroups, collapsedFirst, moveGroupBy, moveGroupTo, renameInAssignments, renameKey, renameInOrder } from "../src/groupOrder";
 import { buildSections } from "../src/sessionsModel";
 
 describe("sortGroups", () => {
@@ -41,5 +41,17 @@ describe("buildSections with a group order", () => {
     const groups: Record<string, string> = { a: "Alpha", b: "Beta", c: "Gamma" };
     const out = buildSections([s("a"), s("b"), s("c")], () => true, (id) => groups[id], new Set(), ["Gamma", "Alpha"]);
     expect(out.map((x) => x.label)).toEqual(["Gamma", "Alpha", "Beta"]);
+  });
+});
+
+describe("collapsed groups", () => {
+  const collapsed = new Set(["B", "D"]);
+  it("go above the others, each part in its own order", () => {
+    expect(collapsedFirst(["A", "B", "C", "D"], (g) => collapsed.has(g))).toEqual(["B", "D", "A", "C"]);
+  });
+  it("only trade places with groups in the same state", () => {
+    const peerOf = (name: string) => (g: string) => collapsed.has(g) === collapsed.has(name);
+    expect(moveGroupBy(["A", "B", "C", "D"], "C", -1, peerOf("C"))).toEqual(["C", "B", "A", "D"]);
+    expect(moveGroupBy(["A", "B", "C", "D"], "B", -1, peerOf("B"))).toEqual(["A", "B", "C", "D"]);
   });
 });

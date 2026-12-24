@@ -14,10 +14,20 @@ export function sortGroups(names: string[], order: string[]): string[] {
   });
 }
 
-/** Move `name` one step up (-1) or down (+1) in the displayed order. */
-export function moveGroupBy(shown: string[], name: string, delta: -1 | 1): string[] {
+/** Collapsed groups go above the others; within each part the order is kept. */
+export function collapsedFirst<T>(groups: T[], isCollapsed: (group: T) => boolean): T[] {
+  return [...groups.filter((g) => isCollapsed(g)), ...groups.filter((g) => !isCollapsed(g))];
+}
+
+/**
+ * Move `name` one step up (-1) or down (+1), trading places with the next group
+ * that is a peer. Collapsed and expanded groups are drawn apart, so a group only
+ * trades places with one in the same state; otherwise the move would not show.
+ */
+export function moveGroupBy(shown: string[], name: string, delta: -1 | 1, isPeer: (other: string) => boolean = () => true): string[] {
   const i = shown.indexOf(name);
-  const j = i + delta;
+  let j = i + delta;
+  while (i >= 0 && j >= 0 && j < shown.length && !isPeer(shown[j])) j += delta;
   if (i < 0 || j < 0 || j >= shown.length) return shown;
   const out = [...shown];
   [out[i], out[j]] = [out[j], out[i]];

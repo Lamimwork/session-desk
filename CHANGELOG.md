@@ -2,6 +2,9 @@
 
 ## 1.6.0
 
+- **Collapsed groups go on top**: collapsing a group moves it above the expanded ones, and a collapsed subgroup goes to the top of its parent. Your own order is kept inside each part, and Move Group Up/Down works within it.
+- Group names are shown in capitals, so folders stand apart from sessions. The names themselves don't change.
+- **Mark as Unread**: right-click a read session (or several). The menu now offers only the one that applies, Mark as Read or Mark as Unread. A session marked unread while it is on screen stays unread until you leave it and come back.
 - **Send Feedback** and **Rate Session Desk**, at the end of the sessions "…" menu and in the Command Palette. They open the GitHub issue page and the Marketplace review page in your browser; nothing is sent by the extension, and it never asks on its own.
 - README: a three-step quick start at the top, and a Feedback section.
 

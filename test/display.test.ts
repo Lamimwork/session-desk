@@ -79,8 +79,8 @@ describe("sessionLabel", () => {
 describe("groupLabel", () => {
   it("prefixes the group emoji when set", async () => {
     const stores = makeStores();
-    expect(groupLabel("Work", stores)).toBe("Work");
+    expect(groupLabel("Work", stores)).toBe("WORK");
     await stores.groupEmojis.set("Work", "🚀");
-    expect(groupLabel("Work", stores)).toBe("🚀 Work");
+    expect(groupLabel("Work", stores)).toBe("🚀 WORK");
   });
 });

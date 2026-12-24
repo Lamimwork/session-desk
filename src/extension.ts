@@ -11,7 +11,7 @@ import { SessionsTreeProvider } from "./treeProvider";
 import { registerCommands } from "./commands";
 import { registerTabSync } from "./tabSync";
 import { readLiveStatuses, statusKey, type LiveStatus } from "./liveStatus";
-import { finishedTurns, sessionForTabLabel } from "./unread";
+import { finishedTurns, readOnScreen, sessionForTabLabel } from "./unread";
 import { SessionDecorations } from "./decorations";
 import { importLegacyState } from "./importState";
 import { parseTasks, type Task } from "./tasksFile";
@@ -96,13 +96,18 @@ export function activate(context: vscode.ExtensionContext): void {
     return new Set(tabSync.visibleSessions((label) => sessionForTabLabel(label, candidates))
       .filter((id) => wanted.has(id)));
   };
+  /** Sessions marked unread by hand while on screen: not read again until they leave it. */
+  const keptUnread = new Set<string>();
+  const keepUnread = async (ids: string[]) => {
+    for (const id of await onScreen(ids)) keptUnread.add(id);
+  };
   /** A reply counts as read once its session is on screen. */
   const markVisibleRead = async () => {
-    const unread = stores.unread.list();
-    if (unread.length === 0) return;
-    const seen = await onScreen(unread);
-    if (seen.size === 0) return;
-    for (const id of seen) await stores.unread.remove(id);
+    // Nothing is on screen for the user while the window is in the background.
+    if (!vscode.window.state.focused) return;
+    const read = readOnScreen(await onScreen(stores.unread.list()), keptUnread);
+    if (read.length === 0) return;
+    for (const id of read) await stores.unread.remove(id);
     renderStatus();
     provider.refresh();
   };
@@ -112,7 +117,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.onDidChangeWindowState((e) => { if (e.focused) void markVisibleRead(); }),
   );
   registerCommands(context, stores, provider, loadWithTitles, tabSync.track, (id) => liveStatuses?.has(id) ?? false,
-    () => renderStatus(), { tasks: () => tasks, file: () => tasksFile });
+    () => renderStatus(), keepUnread, { tasks: () => tasks, file: () => tasksFile });
 
   // The Tasks panel shows the whole file as an outline, next to the sessions.
   const tasksPanel = new TasksPanel(context.workspaceState, () => tasksFile);

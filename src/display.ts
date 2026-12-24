@@ -15,9 +15,12 @@ export function sessionLabel(meta: SessionMeta, stores: SessionStores): string {
   return prefix ? `${prefix} ${name}` : name;
 }
 
-/** Custom group header label: `[emoji] name`. A subgroup ("Parent/Child") shows only its own name. */
+/**
+ * Custom group header label: `[emoji] NAME`. Capitals set folders apart from sessions,
+ * since a tree item can't change its font. A subgroup ("Parent/Child") shows only its own name.
+ */
 export function groupLabel(path: string, stores: SessionStores): string {
   const emoji = stores.groupEmojis.get(path);
-  const name = leafName(path);
+  const name = leafName(path).toLocaleUpperCase();
   return emoji ? `${emoji} ${name}` : name;
 }
