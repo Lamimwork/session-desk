@@ -11,6 +11,16 @@
 
 ![Sessions sidebar](media/screenshots/sessions.png)
 
+## Quick start
+
+You need VS Code 1.85 or later and the official **Claude Code** extension (`anthropic.claude-code`).
+
+1. **Install** Session Desk: search for it in the Extensions view, or run `code --install-extension lamimwork.session-desk`.
+2. **Click the owl** in the activity bar, in a workspace where you have used Claude Code. Your sessions are already there.
+3. **Make your first group**: right-click a session → **Set Group**, and type a name. Then drag other sessions onto it.
+
+Hover a row for quick actions (rename, in progress, delete); right-click for color, emoji, group, archive and copy. New session, search, unread, view and archive options are in the view's "…" menu.
+
 ## Why
 
 Claude Code's own session list is a flat history. Once you have five or ten conversations going (one per project, one per task), you end up clicking through tabs to find the one that finished, the one asking for permission, or the one you named last week. Session Desk turns that list into a desk.
@@ -33,31 +43,6 @@ Claude Code's own session list is a flat history. Once you have five or ten conv
 - 🗄️ **Archive** a session, or everything older than a date in one go. Archived sessions keep their name, group and color.
 - 😀 **Emoji picker**: Set Emoji (for a session or a group) opens a list of about 60 emojis in sections, searchable by name in English or Portuguese ("urgent", "bug", "foto"), with the ones you already use on top. Any other emoji can be pasted in.
 - ✏️ Rename, 🎨 color, 🔍 search, 🗑️ delete (to the trash), 📋 copy ID or transcript path.
-
-## Requirements
-
-- VS Code 1.85 or later.
-- The official **Claude Code** extension (`anthropic.claude-code`), installed and enabled. Session Desk opens sessions with Claude Code's own command, so they open exactly as they would natively.
-
-## Install
-
-Install it from the Extensions view (search for **Session Desk**), or from the command line:
-
-```bash
-code --install-extension lamimwork.session-desk
-```
-
-To build it from source instead:
-
-```bash
-git clone https://github.com/Lamimwork/session-desk.git
-cd session-desk
-npm install
-npx @vscode/vsce package
-code --install-extension session-desk-*.vsix
-```
-
-Then reload VS Code, open a workspace where you have used Claude Code, and click the owl icon in the activity bar. Hover a row for quick actions (rename, in progress, delete); right-click for color, emoji, group, archive and copy. New session, search, unread, view and archive options are in the view's "…" menu.
 
 ## Settings
 
@@ -94,8 +79,15 @@ If you keep a Markdown task list in the workspace, Session Desk can show where e
 - The **📋 Tasks** panel, below the sessions, shows the whole file as an outline: its headings in file order, each folding, with a count of open items (🔴 counts the urgent ones). `##` headings sit on a band and `###` headings take the accent color. Long items wrap; the text after the bold lead shows on one line, and a click expands it. A double-click opens the file at the item; code spans that name a file or folder, and links, open on click. Items under the "today" heading whose bold lead starts with a past date (`DD/MM`) are red. Prose, done items and empty headings are left out, and it updates when the file is saved. Drag the panel anywhere, like any view.
 - Done items (`- [x]`) are ignored. The file is never written.
 
+## Feedback
+
+Made by one person. If it helps you, [a short review](https://marketplace.visualstudio.com/items?itemName=lamimwork.session-desk&ssr=false#review-details) helps others find it.
+
+Something broke, or you have an idea? [Open an issue](https://github.com/Lamimwork/session-desk/issues/new/choose); a line or two is enough. Both links are also in the "…" menu.
+
 ## How it works
 
+- Sessions open with Claude Code's own command, exactly as they would natively.
 - Sessions come from Claude Code's local transcripts in `~/.claude/projects/<encoded-workspace>/*.jsonl`.
 - Live status comes from the registry Claude Code keeps in `~/.claude/sessions`.
 - Hovering a session shows your latest request and the end of the latest answer, read from the same transcript.
@@ -104,7 +96,17 @@ If you keep a Markdown task list in the workspace, Session Desk can show where e
 
 ## Privacy
 
-Everything stays on your machine. Session Desk only reads local files under `~/.claude`, stores its settings locally and makes **no network requests**.
+Everything stays on your machine. Session Desk only reads local files under `~/.claude`, stores its settings locally and makes **no network requests**. "Send Feedback" and "Rate Session Desk" only open a page in your browser, when you click them.
+
+## Build from source
+
+```bash
+git clone https://github.com/Lamimwork/session-desk.git
+cd session-desk
+npm install
+npx @vscode/vsce package
+code --install-extension session-desk-*.vsix
+```
 
 ## Coming from Claude Session Organizer
 

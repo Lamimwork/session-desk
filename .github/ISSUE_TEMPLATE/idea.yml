@@ -1,0 +1,11 @@
+name: I have an idea
+description: Something you wish Session Desk did, or did differently.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Tell what you are trying to get done and how you handle it today. A rough idea is fine. This repository is public, so leave out private names.
+    validations:
+      required: true

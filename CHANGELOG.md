@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- **Send Feedback** and **Rate Session Desk**, at the end of the sessions "…" menu and in the Command Palette. They open the GitHub issue page and the Marketplace review page in your browser; nothing is sent by the extension, and it never asks on its own.
+- README: a three-step quick start at the top, and a Feedback section.
+
 ## 1.5.0
 
 - The sessions header is down to its title: New Session, Search, Archive Old Sessions… and Refresh moved into the "…" menu, which now reads in four parts (session · unread · view · maintenance).

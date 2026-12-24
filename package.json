@@ -2,7 +2,7 @@
   "name": "session-desk",
   "displayName": "Session Desk for Claude Code",
   "description": "A desk for your Claude Code sessions: real names, live status, unread replies, groups with color and emoji, open tasks per group from a Markdown task list, an in-progress mark and archive, in a sidebar.",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "publisher": "lamimwork",
   "license": "MIT",
   "pricing": "Free",
@@ -117,7 +117,9 @@
       { "command": "sessionDesk.groups.newSubgroup", "title": "New Subgroup…", "category": "Session Desk", "icon": "$(new-folder)" },
       { "command": "sessionDesk.groups.moveInto", "title": "Move Group Into…", "category": "Session Desk", "icon": "$(folder-opened)" },
       { "command": "sessionDesk.groups.linkTasksTag", "title": "Link to Tasks Tag…", "category": "Session Desk", "icon": "$(tag)" },
-      { "command": "sessionDesk.tasks.open", "title": "Open Tasks File", "category": "Session Desk", "icon": "$(go-to-file)" }
+      { "command": "sessionDesk.tasks.open", "title": "Open Tasks File", "category": "Session Desk", "icon": "$(go-to-file)" },
+      { "command": "sessionDesk.feedback.send", "title": "Send Feedback", "category": "Session Desk" },
+      { "command": "sessionDesk.feedback.rate", "title": "Rate Session Desk", "category": "Session Desk" }
     ],
     "menus": {
       "commandPalette": [
@@ -160,6 +162,8 @@
         { "command": "sessionDesk.view.showClosed", "when": "view == sessionDesk.sessions && !config.sessionDesk.showClosed", "group": "3_view@2" },
         { "command": "sessionDesk.sessions.archiveOld", "when": "view == sessionDesk.sessions", "group": "4_maintain@1" },
         { "command": "sessionDesk.sessions.refresh", "when": "view == sessionDesk.sessions", "group": "4_maintain@2" },
+        { "command": "sessionDesk.feedback.send", "when": "view == sessionDesk.sessions", "group": "5_feedback@1" },
+        { "command": "sessionDesk.feedback.rate", "when": "view == sessionDesk.sessions", "group": "5_feedback@2" },
         { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.tasks", "group": "navigation@0" }
       ],
       "view/item/context": [

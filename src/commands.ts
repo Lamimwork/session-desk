@@ -50,6 +50,8 @@ async function pickEmoji(title: string, current: string, inUse: string[]): Promi
 
 const OFFICIAL_OPEN = "claude-vscode.editor.open";
 const OFFICIAL_NEW = "claude-vscode.newConversation";
+const FEEDBACK_URL = "https://github.com/Lamimwork/session-desk/issues/new/choose";
+const REVIEW_URL = "https://marketplace.visualstudio.com/items?itemName=lamimwork.session-desk&ssr=false#review-details";
 
 /** Start a new Claude Code session via the official extension (with a fallback). */
 export async function openNewSession(): Promise<void> {
@@ -356,6 +358,8 @@ export function registerCommands(
         void vscode.window.showErrorMessage(`Could not open the tasks file: ${e instanceof Error ? e.message : String(e)}`);
       }
     }),
+    vscode.commands.registerCommand("sessionDesk.feedback.send", () => vscode.env.openExternal(vscode.Uri.parse(FEEDBACK_URL))),
+    vscode.commands.registerCommand("sessionDesk.feedback.rate", () => vscode.env.openExternal(vscode.Uri.parse(REVIEW_URL))),
     vscode.commands.registerCommand("sessionDesk.groups.rename", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;
       const from = node.label;
