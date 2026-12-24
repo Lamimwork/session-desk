@@ -3,6 +3,7 @@
 # Session Desk for Claude Code
 
 [![VS Marketplace](https://vsmarketplacebadges.dev/version-short/lamimwork.session-desk.svg)](https://marketplace.visualstudio.com/items?itemName=lamimwork.session-desk)
+[![CI](https://github.com/Lamimwork/session-desk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Lamimwork/session-desk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![VS Code](https://img.shields.io/badge/VS%20Code-%E2%89%A51.85-007ACC)
 ![No telemetry](https://img.shields.io/badge/telemetry-none-2ea44f)
