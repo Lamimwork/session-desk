@@ -13,3 +13,4 @@ docs/**
 *.vsix
 media/social-preview.png
 media/screenshots/**
+GUIDE.md
