@@ -12,3 +12,4 @@ docs/**
 .gitignore
 *.vsix
 media/social-preview.png
+media/screenshots/**

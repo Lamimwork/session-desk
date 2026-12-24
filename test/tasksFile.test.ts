@@ -10,22 +10,22 @@ const FILE = [
   "",
   "## Waiting",
   "",
-  "### Ana",
+  "### Sam",
   "",
-  "- [ ] **11/12 · Ana · Radar · story template** (asked on the 11th) · `Radar/context.md`.",
+  "- [ ] **11/12 · Sam · Atlas · story template** (asked on the 11th) · `Atlas/context.md`.",
   "",
   "## By project",
   "",
-  "### Redes Sociais",
+  "### Social Media",
   "",
   "- [ ] **X · follow the weather service**",
   "- [ ] **Export the numbers** for the diagnosis.",
-  "- [x] **Redes Sociais · already done**",
+  "- [x] **Social Media · already done**",
   "  - [ ] **Site · send the proposal**",
   "",
-  "### Petrópolis",
+  "### Café",
   "",
-  "- [ ] 🔴 **Petrópolis · approve the art**",
+  "- [ ] 🔴 **Café · approve the art**",
   "* [ ] plain item without bold",
 ].join("\r\n");
 
@@ -36,10 +36,10 @@ describe("parseTasks", () => {
   });
   it("splits the bold lead into tags and cleans the rest", () => {
     expect(tasks[1]).toMatchObject({
-      lead: "11/12 · Ana · Radar · story template",
-      tags: ["11/12", "Ana", "Radar", "story template"],
-      rest: "(asked on the 11th) · Radar/context.md.",
-      headings: ["Waiting", "Ana"],
+      lead: "11/12 · Sam · Atlas · story template",
+      tags: ["11/12", "Sam", "Atlas", "story template"],
+      rest: "(asked on the 11th) · Atlas/context.md.",
+      headings: ["Waiting", "Sam"],
       today: false,
     });
     expect(tasks[0].rest).toBe("(me): late.");
@@ -48,7 +48,7 @@ describe("parseTasks", () => {
     expect(tasks.map((t) => t.today)).toEqual([true, false, false, false, false, false, false]);
   });
   it("drops a heading when one of the same or a higher level follows", () => {
-    expect(tasks[5].headings).toEqual(["By project", "Petrópolis"]);
+    expect(tasks[5].headings).toEqual(["By project", "Café"]);
   });
   it("uses the whole text as the lead when nothing is bold", () => {
     expect(tasks[6]).toMatchObject({ lead: "plain item without bold", rest: "" });
@@ -58,14 +58,14 @@ describe("parseTasks", () => {
 describe("tasksFor", () => {
   const tasks = parseTasks(FILE, "Hoje");
   it("matches a part of the lead or a heading above, ignoring case and accents", () => {
-    expect(tasksFor(tasks, "radar").open.map((t) => t.line)).toEqual([10]);
-    expect(tasksFor(tasks, "redes sociais").open.map((t) => t.line)).toEqual([16, 17, 19]);
-    expect(tasksFor(tasks, "petropolis").open.map((t) => t.line)).toEqual([23, 24]);
+    expect(tasksFor(tasks, "atlas").open.map((t) => t.line)).toEqual([10]);
+    expect(tasksFor(tasks, "social media").open.map((t) => t.line)).toEqual([16, 17, 19]);
+    expect(tasksFor(tasks, "cafe").open.map((t) => t.line)).toEqual([23, 24]);
   });
   it("leaves today's items out of the count and raises the flag instead", () => {
     expect(tasksFor(tasks, "Site")).toMatchObject({ today: true });
     expect(tasksFor(tasks, "Site").open.map((t) => t.line)).toEqual([19]);
-    expect(tasksFor(tasks, "Radar").today).toBe(false);
+    expect(tasksFor(tasks, "Atlas").today).toBe(false);
   });
   it("finds nothing for an unknown or empty tag", () => {
     expect(tasksFor(tasks, "Nope")).toEqual({ open: [], today: false });
@@ -76,7 +76,7 @@ describe("tasksFor", () => {
 describe("knownTags", () => {
   it("lists areas and headings, without dates, actions or the today heading", () => {
     const tags = knownTags(parseTasks(FILE, "Hoje"), "Hoje").map((t) => t.tag);
-    expect(tags).toEqual(expect.arrayContaining(["Site", "Ana", "Radar", "X", "Redes Sociais", "Petrópolis", "Waiting"]));
+    expect(tags).toEqual(expect.arrayContaining(["Site", "Sam", "Atlas", "X", "Social Media", "Café", "Waiting"]));
     expect(tags).not.toContain("Hoje");
     expect(tags).not.toContain("Tasks");
     expect(tags).not.toContain("11/12");

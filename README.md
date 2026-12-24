@@ -9,7 +9,7 @@
 
 > **Unofficial add-on**, not affiliated with Anthropic. It runs alongside the official Claude Code extension, only reads its files and never changes them.
 
-![Sessions sidebar](media/screenshots/sessions.png)
+<img src="media/screenshots/demo.gif" width="420" alt="A session finishes and gets a blue unread dot, opening it clears the dot, and a collapsed group moves to the top">
 
 ## Quick start
 
@@ -26,6 +26,8 @@ Hover a row for quick actions (rename, in progress, delete); right-click for col
 Claude Code's own session list is a flat history. Once you have five or ten conversations going (one per project, one per task), you end up clicking through tabs to find the one that finished, the one asking for permission, or the one you named last week. Session Desk turns that list into a desk.
 
 ## Features
+
+<img src="media/screenshots/sessions.png" width="371" alt="Sessions in colored groups, with working, needs you, wip and unread marks">
 
 **Know what's going on**
 - 🟢 **Live status**: each session shows if it is *working* or *needs you* (idle sessions just get a grey dot), read from Claude Code's live registry. The status bar counts them across all VS Code windows.
