@@ -2,8 +2,12 @@
 
 # Session Desk for Claude Code
 
+[![VS Marketplace](https://vsmarketplacebadges.dev/version-short/lamimwork.session-desk.svg)](https://marketplace.visualstudio.com/items?itemName=lamimwork.session-desk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![VS Code](https://img.shields.io/badge/VS%20Code-%E2%89%A51.85-007ACC)
+![No telemetry](https://img.shields.io/badge/telemetry-none-2ea44f)
+![Vibe coded](https://img.shields.io/badge/vibe-coded-ff69b4)
+![Owl approved](https://img.shields.io/badge/owl-approved%20%F0%9F%A6%89-8A63D2)
 
 **Run several Claude Code sessions at once without losing track of them.** Session Desk is a VS Code sidebar that shows, at a glance, which sessions are working, which are waiting for you and which have a reply you haven't read, and lets you keep them in groups with their own color and emoji.
 
