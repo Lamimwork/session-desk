@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- Shorter store page and description. The full feature list, settings and task rules moved to the [guide](GUIDE.md). Nothing changes in the extension itself.
+
 ## 1.6.0
 
 - **Collapsed groups go on top**: collapsing a group moves it above the expanded ones, and a collapsed subgroup goes to the top of its parent. Your own order is kept inside each part, and Move Group Up/Down works within it.

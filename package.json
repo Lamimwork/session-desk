@@ -2,7 +2,7 @@
   "name": "session-desk",
   "displayName": "Session Desk for Claude Code",
   "description": "See which Claude Code sessions are working, waiting for you or unread, and keep them in groups.",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "publisher": "lamimwork",
   "license": "MIT",
   "pricing": "Free",
