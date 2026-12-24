@@ -15,7 +15,7 @@ export interface OutlineItem {
 }
 
 export interface OutlineSection {
-  id: string;        // the heading path, "Waiting / Ana": stable while the headings keep their names
+  id: string;        // the heading path, "Waiting / Sam": stable while the headings keep their names
   title: string;     // as HTML
   level: number;     // 1 for the document's title, 2 for "##", …
   line: number;

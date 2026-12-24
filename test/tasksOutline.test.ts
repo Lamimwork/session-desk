@@ -15,9 +15,9 @@ const FILE = [
   "",
   "## Waiting",
   "",
-  "### Ana",
+  "### Sam",
   "",
-  "- [ ] **11/12 · Ana · Radar · story template** (asked) · `Radar/context.md`.",
+  "- [ ] **11/12 · Sam · Atlas · story template** (asked) · `Atlas/context.md`.",
   "",
   "### Others",
   "",
@@ -25,7 +25,7 @@ const FILE = [
   "",
   "## By project",
   "",
-  "### Redes Sociais",
+  "### Social Media",
   "",
   "- [ ] 🔴 **X · follow** the <weather> service",
   "  continued on the next line, see https://example.org/a.",
@@ -43,7 +43,7 @@ describe("parseOutline", () => {
   const root = parseOutline(FILE, "hoje", NOW);
   it("keeps the headings in file order and drops the empty ones", () => {
     expect(root.children.map((s) => s.id)).toEqual(["Hoje", "Waiting", "By project"]);
-    expect(root.children[1].children.map((s) => s.id)).toEqual(["Waiting / Ana"]);
+    expect(root.children[1].children.map((s) => s.id)).toEqual(["Waiting / Sam"]);
   });
   it("counts open items through the sub-sections, and the urgent ones", () => {
     expect(root.open).toBe(5);
