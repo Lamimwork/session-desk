@@ -36,6 +36,19 @@ export const GROUP_COLORS: { label: string; value: string }[] = [
   { label: "Gold", value: "sessionDesk.gold" },
   { label: "Brown", value: "sessionDesk.brown" },
   { label: "Indigo", value: "sessionDesk.indigo" },
+  { label: "Crimson", value: "sessionDesk.crimson" },
+  { label: "Coral", value: "sessionDesk.coral" },
+  { label: "Peach", value: "sessionDesk.peach" },
+  { label: "Sand", value: "sessionDesk.sand" },
+  { label: "Olive", value: "sessionDesk.olive" },
+  { label: "Mint", value: "sessionDesk.mint" },
+  { label: "Emerald", value: "sessionDesk.emerald" },
+  { label: "Sky", value: "sessionDesk.sky" },
+  { label: "Cobalt", value: "sessionDesk.cobalt" },
+  { label: "Lavender", value: "sessionDesk.lavender" },
+  { label: "Violet", value: "sessionDesk.violet" },
+  { label: "Plum", value: "sessionDesk.plum" },
+  { label: "Slate", value: "sessionDesk.slate" },
   { label: "Gray", value: "sessionDesk.gray" },
 ];
 
@@ -81,12 +94,14 @@ export class SessionDecorations implements vscode.FileDecorationProvider {
 
   private compute(uri: vscode.Uri): vscode.FileDecoration | undefined {
     const [, kind, rest] = uri.path.split("/");
+    // Session names are only ever the default text color or grey: any other color
+    // on a name means a group. A decoration's color also paints its badge.
     if (kind === "session" && this.stores.unread.has(rest)) {
-      return new vscode.FileDecoration("●", "Unread reply", new vscode.ThemeColor("charts.blue"));
+      return new vscode.FileDecoration("●", "Unread reply");
     }
     if (kind === "session" && this.stores.inProgress.has(rest)) {
-      // In progress: a colored name and a mark, open or closed, idle or not.
-      return new vscode.FileDecoration("◆", "In progress", new vscode.ThemeColor("charts.yellow"));
+      // In progress: never faded, open or closed. The yellow is on the row's icon (treeProvider).
+      return new vscode.FileDecoration("◆", "In progress");
     }
     if (kind === "session") {
       const minutes = vscode.workspace.getConfiguration("sessionDesk").get<number>("fadeIdleAfterMinutes", 10);

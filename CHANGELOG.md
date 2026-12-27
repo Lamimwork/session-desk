@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- Session names are only ever the default text color or grey, so they can't be mistaken for a group that uses the same color. Unread sessions keep the ● mark and wip sessions the ◆ mark, without the blue and yellow names.
+- The yellow of a wip session is now on the dot at its left: full when the session is open, a ring when it is closed.
+- 13 more group colors: Crimson, Coral, Peach, Sand, Olive, Mint, Emerald, Sky, Cobalt, Lavender, Violet, Plum and Slate.
+
 ## 1.6.1
 
 - Shorter store page and description. The full feature list, settings and task rules moved to the [guide](GUIDE.md). Nothing changes in the extension itself.

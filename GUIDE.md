@@ -6,7 +6,7 @@ Everything the [README](README.md) leaves out: each feature in detail, the setti
 
 **Know what's going on**
 - 🟢 **Live status**: each session shows if it is *working* or *needs you* (idle sessions just get a grey dot), read from Claude Code's live registry. The status bar counts them across all VS Code windows.
-- 🔵 **Unread replies**: a session that finished while you were elsewhere gets a blue dot, its group shows "N unread", and the dot clears when you open it. Right-click → Mark as Unread to come back to one later.
+- ● **Unread replies**: a session that finished while you were elsewhere gets a dot at its right, its group shows "N unread", and the dot clears when you open it. Right-click → Mark as Unread to come back to one later.
 - 🌫️ **Fade**: closed sessions, and sessions idle for a while, are drawn faded, so the ones in use stand out.
 - 🏷️ **Real names**: each session shows the title Claude Code gave it, or the one you set.
 - 💬 **Where you left off**: hover a session to see your latest request in it and the end of Claude's latest answer.
@@ -17,7 +17,7 @@ Everything the [README](README.md) leaves out: each feature in detail, the setti
 - 📁 **Groups** with their own emoji and color, and **subgroups** inside them (right-click → New Subgroup…, or type `Parent/Child` in Set Group). Drag a session onto a group to move it; rename a group, drag a group header to reorder it among its siblings, or right-click → Move Group Into… to nest it.
 - 🔼 **Collapsed groups on top**: a group you collapse moves above the expanded ones, and a subgroup does the same inside its parent.
 - 📂 **Open and closed apart**: each group lists its open sessions first; closed ones wait in a collapsed "Closed" section.
-- ◆ **In progress**: mark the sessions that still hold unfinished work (hover → circle icon, or right-click; several at once with a multi-selection). They stay in their group, marked with a yellow ◆ and a `[wip]` tag (a grey dot when open, a grey ring when closed), are never faded, never go into "Closed" or History even when closed, are never archived in bulk, and their group shows "◆ N wip".
+- ◆ **In progress**: mark the sessions that still hold unfinished work (hover → circle icon, or right-click; several at once with a multi-selection). They stay in their group, marked with a ◆, a `[wip]` tag and a yellow dot at the left (a ring when closed), are never faded, never go into "Closed" or History even when closed, are never archived in bulk, and their group shows "◆ N wip".
 - 🗄️ **Archive** a session, or everything older than a date in one go. Archived sessions keep their name, group and color.
 - 😀 **Emoji picker**: Set Emoji (for a session or a group) opens a list of about 60 emojis in sections, searchable by name in English or Portuguese ("urgent", "bug", "foto"), with the ones you already use on top. Any other emoji can be pasted in.
 - ✏️ Rename, 🎨 color, 🔍 search, 🗑️ delete (to the trash), 📋 copy ID or transcript path.

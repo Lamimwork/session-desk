@@ -235,10 +235,13 @@ export class SessionsTreeProvider
       ? (node.inProgress ? "archivedInProgressSession" : "archivedSession")
       : node.inProgress ? "inProgressSession" : "plainSession";
     item.contextValue = `${kind}:${this.stores.unread.has(node.meta.sessionId) ? "unread" : "read"}`;
+    // A wip session's dot is yellow; working and waiting keep their own icon and color.
     item.iconPath = live
-      ? LIVE_ICON[live.state]
+      ? (node.inProgress && live.state === "idle"
+        ? new vscode.ThemeIcon("circle-filled", new vscode.ThemeColor("charts.yellow"))
+        : LIVE_ICON[live.state])
       : node.inProgress && !node.archived
-        ? new vscode.ThemeIcon("circle-outline", new vscode.ThemeColor("disabledForeground"))
+        ? new vscode.ThemeIcon("circle-outline", new vscode.ThemeColor("charts.yellow"))
         : new vscode.ThemeIcon(
           node.archived ? "archive" : "comment-discussion",
           // Closed (registry known, session not in it): fade the icon along with the name.

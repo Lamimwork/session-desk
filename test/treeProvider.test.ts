@@ -6,9 +6,10 @@ vi.mock("vscode", () => {
   class TreeItem { constructor(public label: string, public collapsibleState: number) {} }
   class ThemeIcon { constructor(public id: string, public color?: unknown) {} }
   class ThemeColor { constructor(public id: string) {} }
+  class FileDecoration { constructor(public badge?: string, public tooltip?: string, public color?: unknown) {} }
   class MarkdownString { appendText() { return this; } appendMarkdown() { return this; } }
   return {
-    EventEmitter, TreeItem, ThemeIcon, ThemeColor, MarkdownString,
+    EventEmitter, TreeItem, ThemeIcon, ThemeColor, MarkdownString, FileDecoration,
     TreeItemCollapsibleState: { None: 0, Collapsed: 1, Expanded: 2 },
     Uri: { from: (x: unknown) => x },
     workspace: { getConfiguration: () => ({ get: (_k: string, d: unknown) => d }) },
@@ -16,6 +17,7 @@ vi.mock("vscode", () => {
 });
 
 import { SessionsTreeProvider } from "../src/treeProvider";
+import { SessionDecorations, GROUP_COLORS, sessionUri } from "../src/decorations";
 import * as S from "../src/sessionStores";
 import { NameStore } from "../src/nameStore";
 import type { MementoLike, SessionMeta } from "../src/types";
@@ -51,6 +53,28 @@ describe("SessionsTreeProvider", () => {
     const root = await provider.getChildren();
     expect(keys(root)).toEqual(["group:B", "group:A", "group:C", "ungrouped"]);
     expect(keys(await provider.getChildren(root[2]))).toEqual(["group:C/y", "group:C/x", "s3"]);
+  });
+
+  it("keeps session names neutral and puts the wip yellow on the left dot only", async () => {
+    const { provider, stores } = await setup({ s1: "A" });
+    const decorations = new SessionDecorations(stores);
+    const look = () => decorations.provideFileDecoration(sessionUri("s1"));
+    const icon = async () => {
+      const [group] = await provider.getChildren();
+      const [session] = await provider.getChildren(group);
+      return provider.getTreeItem(session).iconPath;
+    };
+    expect(await icon()).toMatchObject({ id: "circle-filled", color: { id: "disabledForeground" } });
+    await stores.inProgress.add("s1");
+    expect(look()).toMatchObject({ badge: "◆", color: undefined });
+    expect(await icon()).toMatchObject({ id: "circle-filled", color: { id: "charts.yellow" } });
+    await stores.unread.add("s1");
+    expect(look()).toMatchObject({ badge: "●", color: undefined });
+  });
+
+  it("contributes every group color that is not one of the theme's", () => {
+    const ids = JSON.parse(readFileSync("package.json", "utf8")).contributes.colors.map((c: { id: string }) => c.id);
+    expect(GROUP_COLORS.map((c) => c.value).filter((v) => !v.startsWith("charts."))).toEqual(ids);
   });
 
   it("offers Mark as Read or Mark as Unread, never both", async () => {
