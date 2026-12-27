@@ -14,7 +14,7 @@
 
 > **Unofficial add-on**, not affiliated with Anthropic. It runs alongside the official Claude Code extension, only reads its files and never changes them.
 
-<img src="media/screenshots/demo.gif" width="420" alt="A session finishes and gets a blue unread dot, opening it clears the dot, and a collapsed group moves to the top">
+<img src="media/screenshots/demo.gif" width="420" alt="A session finishes and gets an unread dot, opening it clears the dot, and a collapsed group moves to the top">
 
 ## Quick start
 
