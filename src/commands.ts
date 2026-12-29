@@ -7,9 +7,11 @@ import { SessionsTreeProvider } from "./treeProvider";
 import { staleSessions } from "./sessionsModel";
 import { GROUP_COLORS } from "./decorations";
 import { EMOJI_SECTIONS, emojisInUse } from "./emojiChoices";
-import { groupInDesk, renameInDesks, withColor, withNewGroup } from "./desks";
+import { groupInDesk, withColor, withNewGroup } from "./desks";
+import { readState, renameGroupIn } from "./organize";
+import { updateTogether } from "./safeWrite";
 import { knownTags, type Task } from "./tasksFile";
-import { renameInAssignments, renameKey, renameInOrder, normalizePath, leafName, parentPath, allPaths, isWithin, SEP } from "./groupOrder";
+import { normalizePath, leafName, parentPath, allPaths, isWithin, SEP } from "./groupOrder";
 
 /**
  * Pick an emoji from a searchable list (emojis already in use first), or type any other one.
@@ -136,12 +138,8 @@ export function registerCommands(
       );
       if (ok !== MERGE) return false;
     }
-    await stores.groups.replaceAll(renameInAssignments(stores.groups.all(), from, to));
-    await stores.groupEmojis.replaceAll(renameKey(stores.groupEmojis.all(), from, to));
-    await stores.groupColors.replaceAll(renameKey(stores.groupColors.all(), from, to));
-    await stores.groupTags.replaceAll(renameKey(stores.groupTags.all(), from, to));
-    await stores.groupOrder.set(renameInOrder(stores.groupOrder.list(), from, to));
-    await stores.desks.replaceAll(renameInDesks(stores.desks.list(), from, to));
+    // One write for all of it: the sessions, looks, order and desks go together.
+    await updateTogether(context.globalState, renameGroupIn(readState(context.globalState), from, to));
     await keepNewGroupInDesk(to, before);
     provider.renameGroupKey(from, to);
     refresh();

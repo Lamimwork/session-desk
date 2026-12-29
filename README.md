@@ -44,6 +44,7 @@ With five or ten conversations going, Claude Code's flat history makes you click
 - 🗂️ **Desks**: switch between sets of groups, to see one area of work at a time.
 - ◆ **In progress**: marked sessions never fade or get lost among the closed ones.
 - 🗄️ **Archive**: clear out old sessions in one go; they keep their name and group.
+- 📥 **Inbox** (optional): ask Claude to organize your sessions and groups, and undo it with one click.
 
 **Follow your tasks**
 - 📋 **Tasks panel**: shows a Markdown task list below your sessions, with open items counted per group.
@@ -71,7 +72,7 @@ Something broke, or you have an idea? [Open an issue](https://github.com/Lamimwo
 
 ## Privacy
 
-Everything stays on your machine. Session Desk only reads local files under `~/.claude`, stores its settings locally and makes **no network requests**. "Send Feedback" and "Rate Session Desk" only open a page in your browser, when you click them.
+Everything stays on your machine. Session Desk only reads local files under `~/.claude`, stores its settings locally and makes **no network requests**. The optional [inbox](GUIDE.md#inbox), off by default, also keeps a readable copy of your session titles and groups in `~/.claude/session-desk`. "Send Feedback" and "Rate Session Desk" only open a page in your browser, when you click them.
 
 ## Credits
 

@@ -46,6 +46,44 @@ A desk is a named set of groups. Click the layers button in the sessions header 
 | `sessionDesk.fadeIdleAfterMinutes` | `10` | Fade a session idle for this many minutes. `0` turns off fading of idle sessions (closed ones are always faded). |
 | `sessionDesk.tasksFile` | empty | A Markdown task list, relative to the workspace folder or absolute. See "Tasks" below. Empty turns it off. |
 | `sessionDesk.todayHeading` | `Today` | The heading of the task list that holds the day's items. |
+| `sessionDesk.inbox` | `false` | Let Claude organize your sessions and groups. See "Inbox" below. |
+
+## Inbox
+
+With `sessionDesk.inbox` on, Claude (or any program running as you) can organize the list for you. Ask it something like "read `~/.claude/session-desk/state.json` and put the sessions about the site in one group". It works through files in `~/.claude/session-desk/`:
+
+| File | What it is |
+| --- | --- |
+| `state.json` | A readable copy: sessions of every folder (title, group, color, emoji, archived), groups in order, desks. It also explains how to write a request. Editing it changes nothing. |
+| `inbox/<name>.json` | A request. It leaves the folder once answered. |
+| `results/<name>.json` | The answer: `applied`, `rejected` (nothing changed) or `failed`, with what was done or what is wrong. |
+| `backups/<name>.json` | Everything as it was before the request. |
+
+```json
+{
+  "note": "Tidy up the site",
+  "actions": [
+    { "do": "createGroup", "group": "Work/Site", "sessions": ["<session id>"], "color": "Teal" },
+    { "do": "renameGroup", "from": "Misc", "to": "Home" },
+    { "do": "archive", "sessions": ["<session id>"] }
+  ]
+}
+```
+
+| Action | Fields |
+| --- | --- |
+| `move` | `sessions`, `to` (an existing group, or `null` for none) |
+| `archive`, `unarchive` | `sessions` |
+| `createGroup` | `group`, `sessions` (at least one: a group exists while it holds a session), `color`? |
+| `renameGroup` | `from`, `to` (full paths, so it also moves a group), `merge`: `true` to join an existing group |
+| `orderGroups` | `groups` with the same parent, first to last; the ones left out follow |
+| `colorGroup` | `group`, `color` (a name from the menu, or `null`), `desk`? (only in that desk) |
+| `createDesk` | `name`, `groups`, `emoji`?, `colors`? (a copy of All's when left out) |
+| `editDesk` | `desk` (name or id), and any of `name`, `groups`, `emoji`, `colors` |
+
+- Actions run in order, and if one is wrong none is applied. There is no action that deletes a session.
+- To undo, use the button in the notice, **Undo an Inbox Request…** in the "…" menu, or a request with `{ "undo": "<name>" }`. Only what the request changed goes back; what you changed since then stays.
+- With several windows open, one applies the request and the others redraw.
 
 ## Tasks
 
