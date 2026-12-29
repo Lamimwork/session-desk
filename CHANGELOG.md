@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0
+
+- **Trees panel** (off until `sessionDesk.treesFile` is set): when a point of one conversation is resolved in another, a Markdown file can keep the map. The panel shows each trunk with its offshoots, their live state and what is still open; a click opens the conversation. The file is only read.
+- In the sessions list, a trunk is marked 🌳 and an offshoot 🌿 with its number.
+- In a desk, the panel shows the trees that have a conversation in it.
+
 ## 1.9.0
 
 - **Inbox** (off by default, `sessionDesk.inbox`): Claude can organize your sessions for you. Session Desk keeps a readable copy of your sessions, groups and desks in `~/.claude/session-desk/state.json`, and applies the requests left in the `inbox` folder next to it: move, archive and unarchive sessions; create, rename, order and color groups; make and edit desks. Sessions are never deleted.

@@ -2,7 +2,7 @@
   "name": "session-desk",
   "displayName": "Session Desk for Claude Code",
   "description": "See which Claude Code sessions are working, waiting for you or unread, and keep them in groups.",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "publisher": "lamimwork",
   "license": "MIT",
   "pricing": "Free",
@@ -78,6 +78,11 @@
           "default": "",
           "description": "A Markdown task list (path relative to the workspace folder, or absolute). Its open items (\"- [ ] **Area · do the thing**\") are counted next to the group named after their area, and the Tasks panel shows the whole file as an outline. Empty turns this off."
         },
+        "sessionDesk.treesFile": {
+          "type": "string",
+          "default": "",
+          "description": "A Markdown file (path relative to the workspace folder, or absolute) that maps conversations opened from other conversations. The Trees panel shows it with each session's live state. The file is never written. Empty turns this off."
+        },
         "sessionDesk.todayHeading": {
           "type": "string",
           "default": "Today",
@@ -103,7 +108,8 @@
     "views": {
       "sessionDesk": [
         { "id": "sessionDesk.sessions", "name": "📌 Sessions" },
-        { "id": "sessionDesk.tasks", "type": "webview", "name": "📋 Tasks", "when": "sessionDesk.hasTasksFile" }
+        { "id": "sessionDesk.tasks", "type": "webview", "name": "📋 Tasks", "when": "sessionDesk.hasTasksFile" },
+        { "id": "sessionDesk.trees", "name": "🌳 Trees", "when": "sessionDesk.hasTreesFile" }
       ]
     },
     "commands": [
@@ -146,6 +152,7 @@
       { "command": "sessionDesk.groups.linkTasksTag", "title": "Link to Tasks Tag…", "category": "Session Desk", "icon": "$(tag)" },
       { "command": "sessionDesk.tasks.open", "title": "Open Tasks File", "category": "Session Desk", "icon": "$(go-to-file)" },
       { "command": "sessionDesk.inbox.undo", "title": "Undo an Inbox Request…", "category": "Session Desk", "icon": "$(discard)" },
+      { "command": "sessionDesk.trees.open", "title": "Open Trees File", "category": "Session Desk", "icon": "$(go-to-file)" },
       { "command": "sessionDesk.feedback.send", "title": "Send Feedback", "category": "Session Desk" },
       { "command": "sessionDesk.feedback.rate", "title": "Rate Session Desk", "category": "Session Desk" }
     ],
@@ -178,7 +185,8 @@
         { "command": "sessionDesk.groups.moveInto", "when": "false" },
         { "command": "sessionDesk.groups.linkTasksTag", "when": "false" },
         { "command": "sessionDesk.inbox.undo", "when": "config.sessionDesk.inbox" },
-        { "command": "sessionDesk.tasks.open", "when": "sessionDesk.hasTasksFile" }
+        { "command": "sessionDesk.tasks.open", "when": "sessionDesk.hasTasksFile" },
+        { "command": "sessionDesk.trees.open", "when": "sessionDesk.hasTreesFile" }
       ],
       "view/title": [
         { "command": "sessionDesk.desks.switch", "when": "view == sessionDesk.sessions", "group": "navigation@0" },
@@ -196,9 +204,11 @@
         { "command": "sessionDesk.inbox.undo", "when": "view == sessionDesk.sessions && config.sessionDesk.inbox", "group": "4_maintain@3" },
         { "command": "sessionDesk.feedback.send", "when": "view == sessionDesk.sessions", "group": "5_feedback@1" },
         { "command": "sessionDesk.feedback.rate", "when": "view == sessionDesk.sessions", "group": "5_feedback@2" },
-        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.tasks", "group": "navigation@0" }
+        { "command": "sessionDesk.tasks.open", "when": "view == sessionDesk.tasks", "group": "navigation@0" },
+        { "command": "sessionDesk.trees.open", "when": "view == sessionDesk.trees", "group": "navigation@0" }
       ],
       "view/item/context": [
+        { "command": "sessionDesk.trees.open", "when": "view == sessionDesk.trees && viewItem == treeSession", "group": "inline@0" },
         { "command": "sessionDesk.sessions.rename", "when": "view == sessionDesk.sessions && viewItem =~ /Session:/", "group": "inline@1" },
         { "command": "sessionDesk.sessions.markInProgress", "when": "view == sessionDesk.sessions && viewItem =~ /^(plain|archived)Session:/", "group": "inline@2" },
         { "command": "sessionDesk.sessions.unmarkInProgress", "when": "view == sessionDesk.sessions && viewItem =~ /^(inProgress|archivedInProgress)Session:/", "group": "inline@2" },

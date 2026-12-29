@@ -45,6 +45,7 @@ A desk is a named set of groups. Click the layers button in the sessions header 
 | `sessionDesk.groupSessionPrompt` | `/rename {group}` | Prompt typed into the session opened by a group's "New Session in Group" button. |
 | `sessionDesk.fadeIdleAfterMinutes` | `10` | Fade a session idle for this many minutes. `0` turns off fading of idle sessions (closed ones are always faded). |
 | `sessionDesk.tasksFile` | empty | A Markdown task list, relative to the workspace folder or absolute. See "Tasks" below. Empty turns it off. |
+| `sessionDesk.treesFile` | empty | A Markdown map of conversations, relative to the workspace folder or absolute. See "Trees" below. Empty turns it off. |
 | `sessionDesk.todayHeading` | `Today` | The heading of the task list that holds the day's items. |
 | `sessionDesk.inbox` | `false` | Let Claude organize your sessions and groups. See "Inbox" below. |
 
@@ -107,6 +108,31 @@ If you keep a Markdown task list in the workspace, Session Desk can show where e
 - The items under the "today" heading usually repeat items listed elsewhere, so they are not counted: the group shows "today" instead.
 - The **📋 Tasks** panel, below the sessions, shows the whole file as an outline: its headings in file order, each folding, with a count of open items (🔴 counts the urgent ones). `##` headings sit on a band and `###` headings take the accent color. Long items wrap; the text after the bold lead shows on one line, and a click expands it. A double-click opens the file at the item; code spans that name a file or folder, and links, open on click. Items under the "today" heading whose bold lead starts with a past date (`DD/MM`) are red. Prose, done items and empty headings are left out, and it updates when the file is saved. Drag the panel anywhere, like any view.
 - Done items (`- [x]`) are ignored. The file is never written.
+
+## Trees
+
+Sometimes a point of one conversation deserves a conversation of its own. If you (or a Claude Code skill) keep a map of those in a Markdown file, set `sessionDesk.treesFile` (for example `"tree.md"`) to see it as a panel.
+
+```markdown
+## 🌳 [New site](vscode://anthropic.claude-code/open?session=<session id>) · 27/12
+
+### Design
+- [ ] Menu on small screens
+  - 🌿 **[Offshoot 1](vscode://anthropic.claude-code/open?session=<session id>)**: Mobile menu
+    - Origin: "it does not fit on a phone…"
+    - [ ] Test on Android
+- [ ] Pick the font
+- [x] Colors
+  - ✅ **Offshoot 2**: palette `a1b2c3d4`
+    - Conclusion: two colors are enough
+```
+
+- A `## 🌳` heading is a **trunk**. A 🌿 item is an open **offshoot**, ✅ a closed one, and offshoots can have offshoots (`1.1`). The conversation comes from the link, or from the first 8 characters of its id in backticks.
+- The panel lists each trunk's offshoots first, then its open points. A point with an offshoot is not repeated: hover the offshoot to see where it came from. Done points are left out.
+- Rows have the live state, the unread dot and the fading of the sessions list. Click one to open its conversation, or a point to open the file at it. An offshoot linked with `?prompt=` instead of `?session=` has not started: a click opens a new conversation with that text typed in.
+- In the sessions list, a trunk is marked 🌳 and an offshoot 🌿 with its number.
+- In a desk, the panel shows the trees with a conversation in one of its groups, and those with no conversation in any group.
+- The file is never written.
 
 ## How it works
 
