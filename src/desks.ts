@@ -1,5 +1,5 @@
 import type { MementoLike, SessionMeta } from "./types";
-import { isWithin, renamePath, withAncestors } from "./groupOrder";
+import { isWithin, renameKey, renamePath, withAncestors } from "./groupOrder";
 
 /**
  * A desk: a named set of groups. It only filters what the sidebar shows; the
@@ -11,6 +11,8 @@ export interface Desk {
   emoji?: string;
   groups: string[];    // group paths; each brings its subgroups along
   tasksFile?: string;  // undefined: the file in the settings; "": no tasks; else this desk's own file
+  /** The desk's own group colors, by group path. Undefined: it still follows All's (until one is changed in the desk). */
+  colors?: Record<string, string>;
 }
 
 /** Drop repeated groups and those already covered by another one in the list. */
@@ -41,9 +43,24 @@ export function sessionsInDesk<T extends Pick<SessionMeta, "sessionId">>(
   });
 }
 
+/** The group colors to draw: the desk's own, else All's. */
+export function colorsIn(desk: Desk | undefined, all: Record<string, string>): Record<string, string> {
+  return desk?.colors ?? all;
+}
+
+/** Set ("" clears) a group's color in a desk only: All's colors are copied first if the desk had none of its own. */
+export function withColor(desk: Desk, group: string, color: string, all: Record<string, string>): Desk {
+  const { [group]: _old, ...rest } = colorsIn(desk, all);
+  return { ...desk, colors: color ? { ...rest, [group]: color } : rest };
+}
+
 /** Follow a group that was renamed or moved, in every desk. */
 export function renameInDesks(desks: Desk[], from: string, to: string): Desk[] {
-  return desks.map((d) => ({ ...d, groups: tidyGroups(d.groups.map((g) => renamePath(g, from, to))) }));
+  return desks.map((d) => ({
+    ...d,
+    groups: tidyGroups(d.groups.map((g) => renamePath(g, from, to))),
+    ...(d.colors && { colors: renameKey(d.colors, from, to) }),
+  }));
 }
 
 /**

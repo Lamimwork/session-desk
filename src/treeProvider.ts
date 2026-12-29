@@ -3,7 +3,7 @@ import type { SessionMeta } from "./types";
 import { buildGroups, buildSections, byDate, unreadSessions, type Section } from "./sessionsModel";
 import { TitleCache } from "./sessionScanner";
 import { formatRelative } from "./relativeTime";
-import { sessionLabel, groupLabel } from "./display";
+import { sessionLabel, groupLabel, groupColor } from "./display";
 import { sessionUri, groupUri, closedSectionUri } from "./decorations";
 import type { SessionStores } from "./sessionStores";
 import { resolveDropAction, type DropTarget } from "./dropLogic";
@@ -233,7 +233,7 @@ export class SessionsTreeProvider
       item.contextValue = custom ? "customGroup" : "group";
       if (custom) {
         item.tooltip = found && (found.open.length || found.today) ? groupTooltip(node.label, tag, found.open, found.today) : node.label;
-        const color = this.stores.groupColors.get(node.label);
+        const color = groupColor(node.label, this.stores);
         item.iconPath = new vscode.ThemeIcon(expanded ? "session-desk-folder-open" : "session-desk-folder", color ? new vscode.ThemeColor(color) : undefined);
         item.resourceUri = groupUri(node.label);
       }

@@ -74,6 +74,20 @@ describe("SessionsTreeProvider", () => {
     expect((await provider.unreadByDesk(stores.desks.list())).get("d")).toBe(1);
   });
 
+  it("draws a group's icon and name in the color of the desk on screen", async () => {
+    const { provider, stores } = await setup({ s1: "A" });
+    const decorations = new SessionDecorations(stores);
+    const look = async () => {
+      const item = provider.getTreeItem((await provider.getChildren())[0]);
+      return [(item.iconPath as { color?: { id: string } }).color?.id, (decorations.provideFileDecoration({ scheme: "session-desk", path: "/group/A", toString: () => "A" } as never)?.color as { id: string } | undefined)?.id];
+    };
+    await stores.groupColors.set("A", "charts.red");
+    await stores.desks.save({ id: "d", name: "D", groups: ["A"], colors: { A: "charts.blue" } });
+    expect(await look()).toEqual(["charts.red", "charts.red"]);
+    await stores.desks.activate("d");
+    expect(await look()).toEqual(["charts.blue", "charts.blue"]);
+  });
+
   it("moves a group past the ones the desk hides", async () => {
     const { provider, stores } = await setup({ s1: "A", s2: "B", s3: "C" });
     await stores.desks.save({ id: "d", name: "D", groups: ["A", "C"] });

@@ -30,6 +30,7 @@ A desk is a named set of groups. Click the layers button in the sessions header 
 - A desk shows its groups, with their subgroups, and the open sessions that have no group. **All** shows everything, including the History and the archived sessions with no group.
 - The header names the desk on screen and says how many unread sessions it leaves out ("2 unread elsewhere"). The status bar counts every desk.
 - A group can be in several desks. Renaming or moving a group keeps it in its desks, and a group made while a desk is on screen joins that desk.
+- Group colors belong to each desk. A new desk starts with a copy of the ones in All or with the default ones; from then on, a color set in a desk stays in it, and one set in All stays in All. Edit → Group colors… starts over. Emojis and names are the same everywhere.
 - Mark All as Read and Archive Old Sessions… act only on what the desk shows. Search looks everywhere.
 - The Tasks panel can show the file of the settings, a file of the desk's own, or nothing.
 - Desks are shared by all VS Code windows; each workspace folder remembers which one is on screen. Deleting a desk keeps its groups and sessions.

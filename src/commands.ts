@@ -7,7 +7,7 @@ import { SessionsTreeProvider } from "./treeProvider";
 import { staleSessions } from "./sessionsModel";
 import { GROUP_COLORS } from "./decorations";
 import { EMOJI_SECTIONS, emojisInUse } from "./emojiChoices";
-import { groupInDesk, renameInDesks, withNewGroup } from "./desks";
+import { groupInDesk, renameInDesks, withColor, withNewGroup } from "./desks";
 import { knownTags, type Task } from "./tasksFile";
 import { renameInAssignments, renameKey, renameInOrder, normalizePath, leafName, parentPath, allPaths, isWithin, SEP } from "./groupOrder";
 
@@ -338,10 +338,13 @@ export function registerCommands(
       if (!node?.key?.startsWith("group:") || !node.label) return;
       const pick = await vscode.window.showQuickPick(
         [...GROUP_COLORS, { label: "None", value: "" }],
-        { placeHolder: `Color for group "${node.label}"` },
+        { placeHolder: `Color for group "${node.label}"${stores.desks.active() ? ` in the desk "${stores.desks.active()?.name}"` : ""}` },
       );
       if (!pick) return;
-      await stores.groupColors.set(node.label, pick.value);
+      // A desk keeps its own colors: a change made in it stays in it.
+      const desk = stores.desks.active();
+      if (desk) await stores.desks.save(withColor(desk, node.label, pick.value, stores.groupColors.all()));
+      else await stores.groupColors.set(node.label, pick.value);
       refresh();
     }),
     vscode.commands.registerCommand("sessionDesk.groups.linkTasksTag", async (node: { key?: string; label?: string }) => {

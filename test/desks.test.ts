@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DeskStore, deskLabel, groupInDesk, renameInDesks, sessionsInDesk, tidyGroups, viewNote, withNewGroup, type Desk } from "../src/desks";
+import { DeskStore, colorsIn, withColor, deskLabel, groupInDesk, renameInDesks, sessionsInDesk, tidyGroups, viewNote, withNewGroup, type Desk } from "../src/desks";
 import type { MementoLike } from "../src/types";
 
 function fakeMemento(): MementoLike {
@@ -42,6 +42,19 @@ describe("desks", () => {
     expect(withNewGroup(d, "New/Sub", ["A", "B"]).groups).toEqual(["A", "New"]);
     expect(withNewGroup(d, "B/Sub", ["A", "B"])).toBe(d);
     expect(withNewGroup(d, "A/Sub", ["A", "B"])).toBe(d);
+  });
+
+  it("keeps its colors apart from All's, in both directions", () => {
+    const all = { A: "red", B: "blue" };
+    const follows = desk(["A"]);
+    expect(colorsIn(follows, all)).toEqual(all);
+    const own = withColor(follows, "A", "green", all);
+    expect(own.colors).toEqual({ A: "green", B: "blue" });
+    expect(all).toEqual({ A: "red", B: "blue" });
+    expect(colorsIn(own, { A: "pink" })).toEqual({ A: "green", B: "blue" });
+    expect(withColor(own, "A", "", all).colors).toEqual({ B: "blue" });
+    expect(colorsIn(desk(["A"], { colors: {} }), all)).toEqual({});
+    expect(renameInDesks([own], "A", "Z")[0].colors).toEqual({ Z: "green", B: "blue" });
   });
 
   it("borrows the emoji of its only group", () => {

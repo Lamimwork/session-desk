@@ -81,12 +81,23 @@ export function registerDeskCommands(
     return { tasksFile: rel && !rel.startsWith("..") && !path.isAbsolute(rel) ? rel : file.fsPath };
   };
 
+  /** The desk's starting colors: a copy of All's, or none. Undefined when dismissed. */
+  const askColors = async (name: string): Promise<Record<string, string> | undefined> => {
+    const pick = await vscode.window.showQuickPick([
+      { label: "$(symbol-color) Copy the colors from All", colors: { ...stores.groupColors.all() } },
+      { label: "$(circle-slash) Start with the default colors", colors: {} },
+    ], { placeHolder: `Group colors in "${name}" (later changes stay in this desk)`, ignoreFocusOut: true });
+    return pick?.colors;
+  };
+
   const create = async () => {
     const name = await askName("");
     if (!name) return;
     const groups = await askGroups(name, []);
     if (!groups) return;
-    let desk: Desk = { id: randomUUID(), name, groups };
+    const colors = Object.keys(stores.groupColors.all()).length ? await askColors(name) : {};
+    if (!colors) return;
+    let desk: Desk = { id: randomUUID(), name, groups, colors };
     if (host.defaultTasksFile()) {
       const tasks = await askTasks(desk);
       if (!tasks) return;
@@ -107,6 +118,7 @@ export function registerDeskCommands(
       { label: "$(folder) Groups…", action: "groups", description: desk.groups.join(", ") },
       { label: "$(edit) Rename…", action: "name" },
       { label: "$(smiley) Emoji…", action: "emoji", description: desk.emoji },
+      { label: "$(symbol-color) Group colors…", action: "colors", description: "copy from All, or start over" },
       { label: "$(checklist) Tasks file…", action: "tasks" },
       { label: "$(trash) Delete desk…", action: "delete" },
     ], { placeHolder: `Edit "${desk.name}"` });
@@ -121,6 +133,9 @@ export function registerDeskCommands(
     } else if (what.action === "emoji") {
       const emoji = await host.pickEmoji(`Emoji for desk "${desk.name}"`, desk.emoji ?? "");
       change = emoji === undefined ? undefined : { emoji: emoji || undefined };
+    } else if (what.action === "colors") {
+      const colors = await askColors(desk.name);
+      change = colors && { colors };
     } else if (what.action === "tasks") {
       change = await askTasks(desk);
     } else {
