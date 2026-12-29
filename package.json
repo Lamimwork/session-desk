@@ -2,7 +2,7 @@
   "name": "session-desk",
   "displayName": "Session Desk for Claude Code",
   "description": "See which Claude Code sessions are working, waiting for you or unread, and keep them in groups.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "publisher": "lamimwork",
   "license": "MIT",
   "pricing": "Free",
@@ -119,6 +119,9 @@
       { "command": "sessionDesk.sessions.archiveOld", "title": "Archive Old Sessions…", "category": "Session Desk", "icon": "$(archive)" },
       { "command": "sessionDesk.sessions.markRead", "title": "Mark as Read", "category": "Session Desk", "icon": "$(check)" },
       { "command": "sessionDesk.sessions.markUnread", "title": "Mark as Unread", "category": "Session Desk", "icon": "$(circle-filled)" },
+      { "command": "sessionDesk.desks.switch", "title": "Switch Desk…", "category": "Session Desk", "icon": "$(layers)" },
+      { "command": "sessionDesk.desks.new", "title": "New Desk…", "category": "Session Desk" },
+      { "command": "sessionDesk.desks.edit", "title": "Edit Desk…", "category": "Session Desk" },
       { "command": "sessionDesk.view.hideCounts", "title": "Hide Group Counts", "category": "Session Desk" },
       { "command": "sessionDesk.view.showCounts", "title": "Show Group Counts", "category": "Session Desk" },
       { "command": "sessionDesk.view.hideClosed", "title": "Hide Closed Sessions", "category": "Session Desk" },
@@ -170,6 +173,7 @@
         { "command": "sessionDesk.tasks.open", "when": "sessionDesk.hasTasksFile" }
       ],
       "view/title": [
+        { "command": "sessionDesk.desks.switch", "when": "view == sessionDesk.sessions", "group": "navigation@0" },
         { "command": "sessionDesk.sessions.new", "when": "view == sessionDesk.sessions", "group": "1_session@1" },
         { "command": "sessionDesk.sessions.search", "when": "view == sessionDesk.sessions", "group": "1_session@2" },
         { "command": "sessionDesk.sessions.markAllRead", "when": "view == sessionDesk.sessions", "group": "2_unread@1" },

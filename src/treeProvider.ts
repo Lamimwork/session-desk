@@ -3,12 +3,13 @@ import type { SessionMeta } from "./types";
 import { buildGroups, buildSections, byDate, unreadSessions, type Section } from "./sessionsModel";
 import { TitleCache } from "./sessionScanner";
 import { formatRelative } from "./relativeTime";
-import { sessionLabel, groupLabel } from "./display";
+import { sessionLabel, groupLabel, groupColor } from "./display";
 import { sessionUri, groupUri, closedSectionUri } from "./decorations";
 import type { SessionStores } from "./sessionStores";
 import { resolveDropAction, type DropTarget } from "./dropLogic";
 import type { LiveStatus } from "./liveStatus";
 import { moveGroupTo, moveGroupBy, collapsedFirst, allPaths, siblingsOf, parentPath, isWithin, renamePath, leafName } from "./groupOrder";
+import { groupInDesk, sessionsInDesk, type Desk } from "./desks";
 import { tasksFor, tasksSummary, type Task } from "./tasksFile";
 
 /** A group's tooltip lists this many of its open tasks. */
@@ -61,6 +62,28 @@ export class SessionsTreeProvider
 
   refresh(): void { this._onDidChange.fire(); }
 
+  /** Unread sessions the desk on screen leaves out, as of the last time the list was drawn. */
+  private readonly _onDidDraw = new vscode.EventEmitter<number>();
+  readonly onDidDraw = this._onDidDraw.event;
+
+  /** The sessions of a desk (every one, for All). */
+  private inDesk(sessions: SessionMeta[], desk: Desk | undefined): SessionMeta[] {
+    const live = this.liveStatuses();
+    return sessionsInDesk(sessions, desk, (id) => this.stores.groups.get(id), (id) =>
+      !this.stores.archive.has(id) && (!live || live.has(id) || this.stores.inProgress.has(id)));
+  }
+
+  /** The sessions of the desk on screen: what "all" means for the actions in the view's menu. */
+  async shownSessions(): Promise<SessionMeta[]> {
+    return this.inDesk(await this.load(), this.stores.desks.active());
+  }
+
+  /** How many unread sessions each desk holds, by desk id. */
+  async unreadByDesk(desks: Desk[]): Promise<Map<string, number>> {
+    const unread = (await this.load()).filter((s) => this.stores.unread.has(s.sessionId));
+    return new Map(desks.map((d) => [d.id, this.inDesk(unread, d).length]));
+  }
+
   /** Record a group's expand/collapse so a refresh keeps it, instead of resetting to the default. */
   setGroupExpanded(key: string, expanded: boolean): void {
     const before = this.expansion.get(key);
@@ -79,10 +102,13 @@ export class SessionsTreeProvider
     return collapsedFirst(sections, (s) => s.key.startsWith("group:") && !this.isGroupExpanded(s.label));
   }
 
-  /** Move a group one step among its siblings in the same state (collapsed or expanded). */
+  /** Move a group one step among its siblings on screen in the same state (collapsed or expanded). */
   async moveGroup(path: string, delta: -1 | 1): Promise<void> {
     const expanded = this.isGroupExpanded(path);
-    await this.saveGroupOrder(moveGroupBy(await this.siblings(path), path, delta, (g) => this.isGroupExpanded(g) === expanded));
+    // Groups the desk hides are skipped: trading places with one of them would not show.
+    const desk = this.stores.desks.active();
+    const isPeer = (g: string) => this.isGroupExpanded(g) === expanded && (!desk || shows(desk, g));
+    await this.saveGroupOrder(moveGroupBy(await this.siblings(path), path, delta, isPeer));
   }
 
   /** Keep the expand/collapse state of a renamed group and its subgroups. */
@@ -207,7 +233,7 @@ export class SessionsTreeProvider
       item.contextValue = custom ? "customGroup" : "group";
       if (custom) {
         item.tooltip = found && (found.open.length || found.today) ? groupTooltip(node.label, tag, found.open, found.today) : node.label;
-        const color = this.stores.groupColors.get(node.label);
+        const color = groupColor(node.label, this.stores);
         item.iconPath = new vscode.ThemeIcon(expanded ? "session-desk-folder-open" : "session-desk-folder", color ? new vscode.ThemeColor(color) : undefined);
         item.resourceUri = groupUri(node.label);
       }
@@ -278,8 +304,13 @@ export class SessionsTreeProvider
       }
       return out;
     }
-    const sessions = await this.load();
-    if (sessions.length === 0) return [{ kind: "empty", label: "No sessions for this workspace" }];
+    const all = await this.load();
+    const desk = this.stores.desks.active();
+    const sessions = this.inDesk(all, desk);
+    const isUnread = (s: SessionMeta) => this.stores.unread.has(s.sessionId);
+    this._onDidDraw.fire(all.filter(isUnread).length - sessions.filter(isUnread).length);
+    if (all.length === 0) return [{ kind: "empty", label: "No sessions for this workspace" }];
+    if (sessions.length === 0) return [{ kind: "empty", label: `No sessions in "${desk?.name}"` }];
     if (vscode.workspace.getConfiguration("sessionDesk").get<boolean>("onlyUnread", false)) {
       // Filtered: one flat section with every unread session, archived ones included.
       const unread = unreadSessions(sessions, new Set(this.stores.unread.list()));
@@ -299,6 +330,11 @@ export class SessionsTreeProvider
     return this.arrange(buildSections(sessions, (id) => live.has(id), groupOf, archived, this.stores.groupOrder.list(), inProgress))
       .map((g) => groupNode(g));
   }
+}
+
+/** Whether a desk draws a group: one of its own, or a parent that leads to it. */
+function shows(desk: Desk, group: string): boolean {
+  return groupInDesk(desk, group) || desk.groups.some((g) => isWithin(g, group));
 }
 
 /** A session's hover: what it had before, plus the latest request and the end of the latest answer. */

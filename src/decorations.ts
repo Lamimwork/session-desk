@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import type { SessionStores } from "./sessionStores";
 import type { LiveStatus } from "./liveStatus";
 import { isFaded } from "./fade";
+import { groupColor } from "./display";
 
 const SCHEME = "session-desk";
 
@@ -113,7 +114,7 @@ export class SessionDecorations implements vscode.FileDecorationProvider {
       return new vscode.FileDecoration(undefined, undefined, new vscode.ThemeColor("disabledForeground"));
     }
     if (kind === "group") {
-      const color = this.stores.groupColors.get(decodeURIComponent(rest));
+      const color = groupColor(decodeURIComponent(rest), this.stores);
       if (color) return new vscode.FileDecoration(undefined, undefined, new vscode.ThemeColor(color));
     }
     return undefined;

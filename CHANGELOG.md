@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0
+
+- **Desks**: a desk is a named set of groups. The new button in the sessions header switches between them, and the list shows only that desk's groups, with their subgroups. "All" shows everything, as before. Making, editing or deleting a desk never moves a session.
+- Open sessions with no group show in every desk, so a new conversation is never out of sight. The header names the desk on screen and counts the unread sessions it leaves out; the status bar still counts everything.
+- Each desk has its own group colors: start with a copy of the ones in All or with the default ones, and change them without touching All.
+- Each desk can use the tasks file of the settings, its own, or none.
+- In a desk, Mark All as Read and Archive Old Sessions… act only on what the desk shows. Search still looks everywhere.
+
 ## 1.7.0
 
 - Session names are only ever the default text color or grey, so they can't be mistaken for a group that uses the same color. Unread sessions keep the ● mark and wip sessions the ◆ mark, without the blue and yellow names.
