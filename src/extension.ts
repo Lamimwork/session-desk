@@ -20,6 +20,7 @@ import { importLegacyState } from "./importState";
 import { parseTasks, type Task } from "./tasksFile";
 import { parseOutline, type OutlineSection } from "./tasksOutline";
 import { TasksPanel } from "./tasksPanel";
+import { registerTrees } from "./treesView";
 import { registerInbox } from "./inboxHost";
 
 /** How often to re-check the live registry, so sessions whose process died drop out. */
@@ -199,6 +200,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   registerInbox(context, provider, watchTasks);
+  registerTrees(context, stores, provider, load, () => liveStatuses, folder?.uri.fsPath);
 
   if (dir) {
     const watcher = vscode.workspace.createFileSystemWatcher(

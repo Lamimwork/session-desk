@@ -9,19 +9,20 @@ import type { SessionStores } from "./sessionStores";
 import { resolveDropAction, type DropTarget } from "./dropLogic";
 import type { LiveStatus } from "./liveStatus";
 import { moveGroupTo, moveGroupBy, collapsedFirst, allPaths, siblingsOf, parentPath, isWithin, renamePath, leafName } from "./groupOrder";
+import type { TreeMark } from "./treesFile";
 import { groupInDesk, sessionsInDesk, type Desk } from "./desks";
 import { tasksFor, tasksSummary, type Task } from "./tasksFile";
 
 /** A group's tooltip lists this many of its open tasks. */
 const MAX_TOOLTIP_TASKS = 12;
 
-const LIVE_ICON: Record<LiveStatus["state"], vscode.ThemeIcon> = {
+export const LIVE_ICON: Record<LiveStatus["state"], vscode.ThemeIcon> = {
   working: new vscode.ThemeIcon("loading~spin", new vscode.ThemeColor("charts.green")),
   waiting: new vscode.ThemeIcon("bell-dot", new vscode.ThemeColor("charts.orange")),
   idle: new vscode.ThemeIcon("circle-filled", new vscode.ThemeColor("disabledForeground")),
 };
 /** Idle is the usual state, so it gets no words: the grey dot says it. */
-const LIVE_LABEL: Record<LiveStatus["state"], string | undefined> = {
+export const LIVE_LABEL: Record<LiveStatus["state"], string | undefined> = {
   working: "working",
   waiting: "needs you",
   idle: undefined,
@@ -61,6 +62,14 @@ export class SessionsTreeProvider
   ) {}
 
   refresh(): void { this._onDidChange.fire(); }
+
+  /** Sessions that are a trunk or an offshoot in the trees file. */
+  private treeMarks = new Map<string, TreeMark>();
+  setTreeMarks(marks: Map<string, TreeMark>): void {
+    if (marks.size === 0 && this.treeMarks.size === 0) return;
+    this.treeMarks = marks;
+    this.refresh();
+  }
 
   /** Unread sessions the desk on screen leaves out, as of the last time the list was drawn. */
   private readonly _onDidDraw = new vscode.EventEmitter<number>();
@@ -249,12 +258,16 @@ export class SessionsTreeProvider
     const liveLabel = live ? LIVE_LABEL[live.state] : undefined;
     // Statuses in brackets, then the time: "[wip] [working] 5 min ago".
     const tags = [node.inProgress ? "wip" : undefined, liveLabel].filter(Boolean).map((t) => `[${t}]`);
-    item.description = [...tags, relative].join(" ");
+    // The offshoot skill suggests names like "🌿 1 · Title": no need to say it twice.
+    const tree = this.treeMarks.get(node.meta.sessionId);
+    const mark = tree && !/🌳|🌿/u.test(String(item.label)) ? tree.mark : undefined;
+    item.description = [mark, ...tags, relative].filter(Boolean).join(" ");
     item.tooltip = sessionTooltip(
       node.meta,
       liveLabel ? `${liveLabel}${live?.waitingFor ? ` (${live.waitingFor})` : ""}` : undefined,
       this.stores.unread.has(node.meta.sessionId),
       node.inProgress,
+      tree?.note,
     );
     // The menus in package.json match on this: "<kind>Session:<read|unread>".
     const kind = node.archived
@@ -338,11 +351,12 @@ function shows(desk: Desk, group: string): boolean {
 }
 
 /** A session's hover: what it had before, plus the latest request and the end of the latest answer. */
-function sessionTooltip(meta: SessionMeta, live: string | undefined, unread: boolean, inProgress: boolean): vscode.MarkdownString {
+function sessionTooltip(meta: SessionMeta, live: string | undefined, unread: boolean, inProgress: boolean, tree?: string): vscode.MarkdownString {
   const md = new vscode.MarkdownString();
   const line = (text: string) => { md.appendText(text); md.appendMarkdown("  \n"); };
   line(meta.title);
   line(meta.sessionId);
+  if (tree) line(tree);
   if (live) line(live);
   if (inProgress) line("◆ In progress");
   if (unread) line("Unread reply");

@@ -48,6 +48,7 @@ With five or ten conversations going, Claude Code's flat history makes you click
 
 **Follow your tasks**
 - 📋 **Tasks panel**: shows a Markdown task list below your sessions, with open items counted per group.
+- 🌳 **Trees panel**: see which conversations were opened from which, and what is still open in each.
 
 Every feature and setting is described in the [guide](GUIDE.md).
 
