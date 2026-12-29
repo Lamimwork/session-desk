@@ -14,7 +14,7 @@
 
 > **Unofficial add-on**, not affiliated with Anthropic. It runs alongside the official Claude Code extension, only reads its files and never changes them.
 
-<img src="media/screenshots/demo.gif" width="420" alt="A session finishes and gets an unread dot, opening it clears the dot, and a collapsed group moves to the top">
+<img src="media/screenshots/demo.gif" width="720" alt="A session finishes and gets an unread dot, opening it clears the dot, and the desk button switches between two sets of groups">
 
 ## Quick start
 
@@ -32,7 +32,7 @@ With five or ten conversations going, Claude Code's flat history makes you click
 
 ## Features
 
-<img src="media/screenshots/sessions.png" width="371" alt="Sessions in colored groups, with working, needs you, wip and unread marks">
+<img src="media/screenshots/sessions.png" width="397" alt="A desk with its colored groups, and sessions marked as working, needs you, wip and unread">
 
 **Know what's going on**
 - 🟢 **Live status**: see which sessions are working or need you, with a total in the status bar.
@@ -50,13 +50,15 @@ With five or ten conversations going, Claude Code's flat history makes you click
 - 📋 **Tasks panel**: shows a Markdown task list below your sessions, with open items counted per group.
 - 🌳 **Trees panel**: see which conversations were opened from which, and what is still open in each.
 
+<img src="media/screenshots/trees.png" width="397" alt="Trees panel: a conversation, the ones opened from it with their live state, and what is still open">
+
 Every feature and setting is described in the [guide](GUIDE.md).
 
 ## Tasks
 
 If you keep a Markdown task list in the workspace, set `sessionDesk.tasksFile` (for example `"TODO.md"`) to see it below your sessions. Each group also shows how many open items it has.
 
-![Tasks panel](media/screenshots/tasks.png)
+<img src="media/screenshots/tasks.png" width="397" alt="Tasks panel: a Markdown task list as an outline, with counts, urgent items and an overdue one in red">
 
 ```markdown
 ## Later

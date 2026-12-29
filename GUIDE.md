@@ -27,6 +27,8 @@ Everything the [README](README.md) leaves out: each feature in detail, the setti
 
 A desk is a named set of groups. Click the layers button in the sessions header (VS Code shows it while the mouse is over the view) to switch desks, make one or edit the one on screen.
 
+<img src="media/screenshots/desks.png" width="602" alt="The desk menu: two desks with their unread counts, All, New Desk and Edit">
+
 - A desk shows its groups, with their subgroups, and the open sessions that have no group. **All** shows everything, including the History and the archived sessions with no group.
 - The header names the desk on screen and says how many unread sessions it leaves out ("2 unread elsewhere"). The status bar counts every desk.
 - A group can be in several desks. Renaming or moving a group keeps it in its desks, and a group made while a desk is on screen joins that desk.
@@ -90,7 +92,7 @@ With `sessionDesk.inbox` on, Claude (or any program running as you) can organize
 
 If you keep a Markdown task list in the workspace, Session Desk can show where each area stands, next to the sessions that work on it. Set `sessionDesk.tasksFile` (for example `"TODO.md"`).
 
-![Tasks panel](media/screenshots/tasks.png)
+<img src="media/screenshots/tasks.png" width="397" alt="Tasks panel: a Markdown task list as an outline, with counts, urgent items and an overdue one in red">
 
 ```markdown
 ## Today
@@ -126,6 +128,8 @@ Sometimes a point of one conversation deserves a conversation of its own. If you
   - ✅ **Offshoot 2**: palette `a1b2c3d4`
     - Conclusion: two colors are enough
 ```
+
+<img src="media/screenshots/trees.png" width="397" alt="Trees panel: a conversation, the ones opened from it with their live state, and what is still open">
 
 - A `## 🌳` heading is a **trunk**. A 🌿 item is an open **offshoot**, ✅ a closed one, and offshoots can have offshoots (`1.1`). The conversation comes from the link, or from the first 8 characters of its id in backticks.
 - The panel lists each trunk's offshoots first, then its open points. A point with an offshoot is not repeated: hover the offshoot to see where it came from. Done points are left out.
