@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { displayName } from "../src/display";
 import { sessionLabel, groupLabel } from "../src/display";
+import { DeskStore } from "../src/desks";
 import { NameStore } from "../src/nameStore";
 import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, InProgressStore, GroupEmojiStore, GroupColorStore, GroupOrderStore, GroupTagStore } from "../src/sessionStores";
 import type { SessionStores } from "../src/sessionStores";
@@ -44,7 +45,7 @@ function makeStores(): SessionStores {
     groupEmojis: new GroupEmojiStore(m),
     groupColors: new GroupColorStore(m),
     groupOrder: new GroupOrderStore(m),
-    groupTags: new GroupTagStore(m),
+    groupTags: new GroupTagStore(m), desks: new DeskStore(m, m),
   };
 }
 

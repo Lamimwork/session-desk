@@ -8,7 +8,10 @@ import { NameStore } from "./nameStore";
 import { EmojiStore, ColorStore, GroupStore, ArchiveStore, UnreadStore, InProgressStore, GroupEmojiStore, GroupColorStore, GroupOrderStore, GroupTagStore } from "./sessionStores";
 import type { SessionStores } from "./sessionStores";
 import { SessionsTreeProvider } from "./treeProvider";
-import { registerCommands } from "./commands";
+import { registerCommands, pickEmoji } from "./commands";
+import { registerDeskCommands } from "./deskCommands";
+import { DeskStore, deskLabel, viewNote } from "./desks";
+import { emojisInUse } from "./emojiChoices";
 import { registerTabSync } from "./tabSync";
 import { readLiveStatuses, statusKey, type LiveStatus } from "./liveStatus";
 import { finishedTurns, readOnScreen, sessionForTabLabel } from "./unread";
@@ -45,6 +48,7 @@ export function activate(context: vscode.ExtensionContext): void {
     groupColors: new GroupColorStore(context.globalState),
     groupOrder: new GroupOrderStore(context.globalState),
     groupTags: new GroupTagStore(context.globalState),
+    desks: new DeskStore(context.globalState, context.workspaceState),
   };
   const load = () => (dir ? listSessions(dir) : Promise.resolve([]));
   const titles = new TitleCache();
@@ -64,10 +68,17 @@ export function activate(context: vscode.ExtensionContext): void {
   treeView.onDidExpandElement((e) => { const k = expansionKey(e.element); if (k) provider.setGroupExpanded(k, true); });
   treeView.onDidCollapseElement((e) => { const k = expansionKey(e.element); if (k) provider.setGroupExpanded(k, false); });
   context.subscriptions.push(treeView);
-  // A note next to the view's title while the list is filtered.
+  // A note next to the view's title: the desk on screen, what it leaves out, and the unread filter.
+  let unreadElsewhere = 0;
   const showFilter = () => {
-    treeView.description = vscode.workspace.getConfiguration("sessionDesk").get<boolean>("onlyUnread", false) ? "unread only" : undefined;
+    const desk = stores.desks.active();
+    treeView.description = viewNote(
+      desk && deskLabel(desk, (g) => stores.groupEmojis.get(g)),
+      unreadElsewhere,
+      vscode.workspace.getConfiguration("sessionDesk").get<boolean>("onlyUnread", false),
+    );
   };
+  context.subscriptions.push(provider.onDidDraw((elsewhere) => { unreadElsewhere = elsewhere; showFilter(); }));
   showFilter();
   context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => {
     if (e.affectsConfiguration("sessionDesk.onlyUnread")) showFilter();
@@ -146,9 +157,12 @@ export function activate(context: vscode.ExtensionContext): void {
   };
   let tasksWatcher: vscode.Disposable | undefined;
   let tasksPending: ReturnType<typeof setTimeout> | undefined;
+  const tasksSetting = () => vscode.workspace.getConfiguration("sessionDesk").get<string>("tasksFile", "").trim();
   const watchTasks = () => {
     tasksWatcher?.dispose();
-    const setting = vscode.workspace.getConfiguration("sessionDesk").get<string>("tasksFile", "").trim();
+    tasksWatcher = undefined;
+    // A desk may have its own tasks file, or none ("").
+    const setting = stores.desks.active()?.tasksFile ?? tasksSetting();
     tasksFile = !setting ? undefined
       : path.isAbsolute(setting) ? setting
         : folder ? path.join(folder.uri.fsPath, setting) : undefined;
@@ -169,6 +183,13 @@ export function activate(context: vscode.ExtensionContext): void {
     void readTasks();
   };
   watchTasks();
+  registerDeskCommands(context, stores, provider, {
+    onChange: watchTasks,
+    defaultTasksFile: tasksSetting,
+    folder: () => folder?.uri.fsPath,
+    pickEmoji: (title, current) => pickEmoji(title, current,
+      emojisInUse([...Object.values(stores.groupEmojis.all()), ...Object.values(stores.emojis.all())])),
+  });
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration("sessionDesk.tasksFile") || e.affectsConfiguration("sessionDesk.todayHeading")) watchTasks();

@@ -2,6 +2,7 @@ import type { MementoLike } from "./types";
 import { KeyedStore } from "./keyedStore";
 import { SetStore } from "./setStore";
 import { NameStore } from "./nameStore";
+import type { DeskStore } from "./desks";
 
 export class EmojiStore extends KeyedStore {
   constructor(memento: MementoLike) { super(memento, "sessionEmojis"); }
@@ -55,4 +56,5 @@ export interface SessionStores {
   groupColors: GroupColorStore;
   groupOrder: GroupOrderStore;
   groupTags: GroupTagStore;
+  desks: DeskStore;
 }

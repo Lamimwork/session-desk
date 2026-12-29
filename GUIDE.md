@@ -15,12 +15,24 @@ Everything the [README](README.md) leaves out: each feature in detail, the setti
 
 **Keep it organized**
 - 📁 **Groups** with their own emoji and color, and **subgroups** inside them (right-click → New Subgroup…, or type `Parent/Child` in Set Group). Drag a session onto a group to move it; rename a group, drag a group header to reorder it among its siblings, or right-click → Move Group Into… to nest it.
+- 🗂️ **Desks**: named sets of groups, to see one area of work at a time. See [Desks](#desks).
 - 🔼 **Collapsed groups on top**: a group you collapse moves above the expanded ones, and a subgroup does the same inside its parent.
 - 📂 **Open and closed apart**: each group lists its open sessions first; closed ones wait in a collapsed "Closed" section.
 - ◆ **In progress**: mark the sessions that still hold unfinished work (hover → circle icon, or right-click; several at once with a multi-selection). They stay in their group, marked with a ◆, a `[wip]` tag and a yellow dot at the left (a ring when closed), are never faded, never go into "Closed" or History even when closed, are never archived in bulk, and their group shows "◆ N wip".
 - 🗄️ **Archive** a session, or everything older than a date in one go. Archived sessions keep their name, group and color.
 - 😀 **Emoji picker**: Set Emoji (for a session or a group) opens a list of about 60 emojis in sections, searchable by name in English or Portuguese ("urgent", "bug", "foto"), with the ones you already use on top. Any other emoji can be pasted in.
 - ✏️ Rename, 🎨 color, 🔍 search, 🗑️ delete (to the trash), 📋 copy ID or transcript path.
+
+## Desks
+
+A desk is a named set of groups. Click the layers button in the sessions header (VS Code shows it while the mouse is over the view) to switch desks, make one or edit the one on screen.
+
+- A desk shows its groups, with their subgroups, and the open sessions that have no group. **All** shows everything, including the History and the archived sessions with no group.
+- The header names the desk on screen and says how many unread sessions it leaves out ("2 unread elsewhere"). The status bar counts every desk.
+- A group can be in several desks. Renaming or moving a group keeps it in its desks, and a group made while a desk is on screen joins that desk.
+- Mark All as Read and Archive Old Sessions… act only on what the desk shows. Search looks everywhere.
+- The Tasks panel can show the file of the settings, a file of the desk's own, or nothing.
+- Desks are shared by all VS Code windows; each workspace folder remembers which one is on screen. Deleting a desk keeps its groups and sessions.
 
 ## Settings
 

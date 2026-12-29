@@ -2,7 +2,11 @@ import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 
 vi.mock("vscode", () => {
-  class EventEmitter { event = () => ({ dispose() {} }); fire() {} }
+  class EventEmitter {
+    private listeners: ((x: unknown) => void)[] = [];
+    event = (l: (x: unknown) => void) => { this.listeners.push(l); return { dispose() {} }; };
+    fire(x: unknown) { this.listeners.forEach((l) => l(x)); }
+  }
   class TreeItem { constructor(public label: string, public collapsibleState: number) {} }
   class ThemeIcon { constructor(public id: string, public color?: unknown) {} }
   class ThemeColor { constructor(public id: string) {} }
@@ -19,6 +23,7 @@ vi.mock("vscode", () => {
 import { SessionsTreeProvider } from "../src/treeProvider";
 import { SessionDecorations, GROUP_COLORS, sessionUri } from "../src/decorations";
 import * as S from "../src/sessionStores";
+import { DeskStore } from "../src/desks";
 import { NameStore } from "../src/nameStore";
 import type { MementoLike, SessionMeta } from "../src/types";
 import type { LiveStatus } from "../src/liveStatus";
@@ -33,6 +38,7 @@ async function setup(groups: Record<string, string>) {
     inProgress: new S.InProgressStore(m), names: new NameStore(m), emojis: new S.EmojiStore(m), colors: new S.ColorStore(m),
     groups: new S.GroupStore(m), archive: new S.ArchiveStore(m), unread: new S.UnreadStore(m), groupEmojis: new S.GroupEmojiStore(m),
     groupColors: new S.GroupColorStore(m), groupOrder: new S.GroupOrderStore(m), groupTags: new S.GroupTagStore(m),
+    desks: new DeskStore(m, m),
   };
   await stores.groups.replaceAll(groups);
   const metas = [...Object.keys(groups), "loose"].map((id, i) => ({ sessionId: id, title: id, mtimeMs: i + 1 }) as unknown as SessionMeta);
@@ -53,6 +59,27 @@ describe("SessionsTreeProvider", () => {
     const root = await provider.getChildren();
     expect(keys(root)).toEqual(["group:B", "group:A", "group:C", "ungrouped"]);
     expect(keys(await provider.getChildren(root[2]))).toEqual(["group:C/y", "group:C/x", "s3"]);
+  });
+
+  it("shows only the desk's groups and the open loose sessions, and counts the unread left out", async () => {
+    const { provider, stores } = await setup({ s1: "A", s2: "B", s3: "C/x" });
+    const elsewhere: number[] = [];
+    provider.onDidDraw((n) => elsewhere.push(n));
+    await stores.unread.addMany(["s1", "s2"]);
+    await stores.desks.save({ id: "d", name: "D", groups: ["A", "C"] });
+    expect(keys(await provider.getChildren())).toEqual(["group:A", "group:B", "group:C", "ungrouped"]);
+    await stores.desks.activate("d");
+    expect(keys(await provider.getChildren())).toEqual(["group:A", "group:C", "ungrouped"]);
+    expect(elsewhere).toEqual([0, 1]);
+    expect((await provider.unreadByDesk(stores.desks.list())).get("d")).toBe(1);
+  });
+
+  it("moves a group past the ones the desk hides", async () => {
+    const { provider, stores } = await setup({ s1: "A", s2: "B", s3: "C" });
+    await stores.desks.save({ id: "d", name: "D", groups: ["A", "C"] });
+    await stores.desks.activate("d");
+    await provider.moveGroup("A", 1);
+    expect(keys(await provider.getChildren())).toEqual(["group:C", "group:A", "ungrouped"]);
   });
 
   it("keeps session names neutral and puts the wip yellow on the left dot only", async () => {

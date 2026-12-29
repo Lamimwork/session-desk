@@ -7,6 +7,7 @@ import { SessionsTreeProvider } from "./treeProvider";
 import { staleSessions } from "./sessionsModel";
 import { GROUP_COLORS } from "./decorations";
 import { EMOJI_SECTIONS, emojisInUse } from "./emojiChoices";
+import { groupInDesk, renameInDesks, withNewGroup } from "./desks";
 import { knownTags, type Task } from "./tasksFile";
 import { renameInAssignments, renameKey, renameInOrder, normalizePath, leafName, parentPath, allPaths, isWithin, SEP } from "./groupOrder";
 
@@ -14,7 +15,7 @@ import { renameInAssignments, renameKey, renameInOrder, normalizePath, leafName,
  * Pick an emoji from a searchable list (emojis already in use first), or type any other one.
  * Resolves to the emoji, "" to clear, or undefined when dismissed.
  */
-async function pickEmoji(title: string, current: string, inUse: string[]): Promise<string | undefined> {
+export async function pickEmoji(title: string, current: string, inUse: string[]): Promise<string | undefined> {
   type Item = vscode.QuickPickItem & { value?: string };
   const keywords = new Map(EMOJI_SECTIONS.flatMap((s) => s.items.map((i) => [i.emoji, i.keywords] as const)));
   const row = (emoji: string): Item => ({
@@ -108,6 +109,16 @@ export function registerCommands(
     onUnreadChange();
     refresh();
   };
+  /** The desk on screen takes in a group that did not exist before; one that did stays where it was. */
+  const keepNewGroupInDesk = async (path: string, before: string[]) => {
+    const desk = stores.desks.active();
+    if (!desk) return;
+    const next = withNewGroup(desk, path, before);
+    if (next !== desk) await stores.desks.save(next);
+    else if (!groupInDesk(desk, path)) {
+      void vscode.window.setStatusBarMessage(`Moved to "${path}", which is not in the desk "${desk.name}"`, 5000);
+    }
+  };
   /** Move a group (and its subgroups) to a new path, asking first if that merges it into an existing group. */
   const moveGroup = async (from: string, to: string): Promise<boolean> => {
     if (to === "" || to === from) return false;
@@ -115,7 +126,8 @@ export function registerCommands(
       void vscode.window.showWarningMessage(`"${leafName(from)}" can't go inside itself or one of its subgroups.`);
       return false;
     }
-    if (allPaths(Object.values(stores.groups.all())).includes(to)) {
+    const before = allPaths(Object.values(stores.groups.all()));
+    if (before.includes(to)) {
       const MERGE = "Merge";
       const ok = await vscode.window.showWarningMessage(
         `A group "${to}" already exists. Move the sessions and subgroups of "${from}" into it?`,
@@ -129,6 +141,8 @@ export function registerCommands(
     await stores.groupColors.replaceAll(renameKey(stores.groupColors.all(), from, to));
     await stores.groupTags.replaceAll(renameKey(stores.groupTags.all(), from, to));
     await stores.groupOrder.set(renameInOrder(stores.groupOrder.list(), from, to));
+    await stores.desks.replaceAll(renameInDesks(stores.desks.list(), from, to));
+    await keepNewGroupInDesk(to, before);
     provider.renameGroupKey(from, to);
     refresh();
     return true;
@@ -269,8 +283,10 @@ export function registerCommands(
         const name = await vscode.window.showInputBox({ prompt: "New group name (Parent/Child for a subgroup)", ignoreFocusOut: true });
         if (name === undefined || normalizePath(name) === "") return;
         await stores.groups.set(id, normalizePath(name));
+        await keepNewGroupInDesk(normalizePath(name), existing);
       } else if (choice.group) {
         await stores.groups.set(id, choice.group);
+        await keepNewGroupInDesk(choice.group, existing);
       }
       refresh();
     }),
@@ -305,7 +321,11 @@ export function registerCommands(
     vscode.commands.registerCommand("sessionDesk.view.allSessions", () =>
       vscode.workspace.getConfiguration("sessionDesk").update("onlyUnread", false, vscode.ConfigurationTarget.Global)),
     vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration("sessionDesk")) refresh(); }),
-    vscode.commands.registerCommand("sessionDesk.sessions.markAllRead", () => markRead(stores.unread.list())),
+    vscode.commands.registerCommand("sessionDesk.sessions.markAllRead", async () => {
+      // In a desk, only what it shows: the "unread elsewhere" stay for later.
+      if (!stores.desks.active()) return markRead(stores.unread.list());
+      await markRead((await provider.shownSessions()).map((x) => x.sessionId).filter((id) => stores.unread.has(id)));
+    }),
     vscode.commands.registerCommand("sessionDesk.groups.setEmoji", async (node: { key?: string; label?: string }) => {
       if (!node?.key?.startsWith("group:") || !node.label) return;
       const current = stores.groupEmojis.get(node.label) ?? "";
@@ -471,16 +491,18 @@ export function registerCommands(
         days = Number(input.trim());
       }
       const stale = staleSessions(
-        await load(), days, Date.now(), isOpen,
+        await provider.shownSessions(), days, Date.now(), isOpen,
         new Set(stores.inProgress.list()), new Set(stores.archive.list()),
       );
+      const desk = stores.desks.active();
+      const inDesk = desk ? ` in the desk "${desk.name}"` : "";
       if (stale.length === 0) {
-        void vscode.window.showInformationMessage(`No sessions unused for more than ${days} days.`);
+        void vscode.window.showInformationMessage(`No sessions unused for more than ${days} days${inDesk}.`);
         return;
       }
       const ARCHIVE = "Archive";
       const confirm = await vscode.window.showWarningMessage(
-        `Archive ${stale.length} session${stale.length === 1 ? "" : "s"} not used for more than ${days} days? ` +
+        `Archive ${stale.length} session${stale.length === 1 ? "" : "s"} not used for more than ${days} days${inDesk}? ` +
           "Open sessions and sessions in progress are kept. Archived sessions keep their group and can be unarchived.",
         { modal: true },
         ARCHIVE,

@@ -41,6 +41,7 @@ With five or ten conversations going, Claude Code's flat history makes you click
 
 **Keep it organized**
 - 📁 **Groups and subgroups**: give them a color and emoji, and drag sessions between them.
+- 🗂️ **Desks**: switch between sets of groups, to see one area of work at a time.
 - ◆ **In progress**: marked sessions never fade or get lost among the closed ones.
 - 🗄️ **Archive**: clear out old sessions in one go; they keep their name and group.
 
