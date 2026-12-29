@@ -20,6 +20,7 @@ import { importLegacyState } from "./importState";
 import { parseTasks, type Task } from "./tasksFile";
 import { parseOutline, type OutlineSection } from "./tasksOutline";
 import { TasksPanel } from "./tasksPanel";
+import { registerInbox } from "./inboxHost";
 
 /** How often to re-check the live registry, so sessions whose process died drop out. */
 const LIVE_POLL_MS = 5_000;
@@ -196,6 +197,8 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     { dispose: () => { tasksWatcher?.dispose(); if (tasksPending) clearTimeout(tasksPending); } },
   );
+
+  registerInbox(context, provider, watchTasks);
 
   if (dir) {
     const watcher = vscode.workspace.createFileSystemWatcher(

@@ -5,7 +5,7 @@ import type { SessionMeta } from "./types";
 const SYSTEM_PREFIXES = ["<ide_opened_file>", "<ide_selection>", "<system-reminder>", "<command-name>", "<command-message>", "<local-command-stdout>", "<local-command-caveat>", "<browser_instruction>"];
 const MAX_TITLE = 60;
 
-function truncate(text: string): string {
+export function truncate(text: string): string {
   return text.length > MAX_TITLE ? text.slice(0, MAX_TITLE - 1) + "…" : text;
 }
 
@@ -126,7 +126,7 @@ export function titleOf(jsonlText: string): string {
   return summarize(jsonlText).title;
 }
 
-function fallbackTitle(sessionId: string): string {
+export function fallbackTitle(sessionId: string): string {
   return `Session ${sessionId.slice(0, 8)}`;
 }
 

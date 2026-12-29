@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0
+
+- **Inbox** (off by default, `sessionDesk.inbox`): Claude can organize your sessions for you. Session Desk keeps a readable copy of your sessions, groups and desks in `~/.claude/session-desk/state.json`, and applies the requests left in the `inbox` folder next to it: move, archive and unarchive sessions; create, rename, order and color groups; make and edit desks. Sessions are never deleted.
+- Each request is checked whole before anything changes, backed up, and answered with what was done. Undo it from the notice, or with **Undo an Inbox Request…** in the "…" menu; what you changed since then stays. With several windows open, only one applies each request.
+- Fixed: the import from Claude Session Organizer could lose a setting when other changes were saved at the same moment, at startup. Renaming a group now saves everything at once, for the same reason.
+
 ## 1.8.0
 
 - **Desks**: a desk is a named set of groups. The new button in the sessions header switches between them, and the list shows only that desk's groups, with their subgroups. "All" shows everything, as before. Making, editing or deleting a desk never moves a session.
