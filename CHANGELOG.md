@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.1
 
 - A collapsed group is drawn faded, name and folder icon, so the expanded ones stand out. Its color comes back when you expand it. The grey is darker than the sessions' and can be changed (`sessionDesk.collapsedGroup` in `workbench.colorCustomizations`).
 
