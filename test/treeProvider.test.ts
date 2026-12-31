@@ -21,7 +21,7 @@ vi.mock("vscode", () => {
 });
 
 import { SessionsTreeProvider } from "../src/treeProvider";
-import { SessionDecorations, GROUP_COLORS, sessionUri } from "../src/decorations";
+import { SessionDecorations, GROUP_COLORS, groupUri, sessionUri } from "../src/decorations";
 import * as S from "../src/sessionStores";
 import { DeskStore } from "../src/desks";
 import { NameStore } from "../src/nameStore";
@@ -59,6 +59,28 @@ describe("SessionsTreeProvider", () => {
     const root = await provider.getChildren();
     expect(keys(root)).toEqual(["group:B", "group:A", "group:C", "ungrouped"]);
     expect(keys(await provider.getChildren(root[2]))).toEqual(["group:C/y", "group:C/x", "s3"]);
+  });
+
+  it("fades a collapsed group, name and icon, and gives its color back when expanded", async () => {
+    const { provider, stores } = await setup({ s1: "A/x y" });
+    await stores.groupColors.set("A/x y", "charts.red");
+    const decorations = new SessionDecorations(stores, undefined, undefined, (g) => !provider.isGroupExpanded(g));
+    provider.onDidChangeTreeData(() => decorations.refresh());
+    let sent = 0;
+    decorations.onDidChangeFileDecorations(() => { sent++; });
+    const uri = groupUri("A/x y");
+    const colors = async () => {
+      const [parent] = await provider.getChildren();
+      const [node] = await provider.getChildren(parent);
+      const icon = provider.getTreeItem(node).iconPath as { color?: { id: string } };
+      return [decorations.provideFileDecoration(uri)?.color?.id, icon.color?.id];
+    };
+    expect(await colors()).toEqual(["charts.red", "charts.red"]);
+    provider.setGroupExpanded("group:A/x y", false);
+    expect(sent).toBe(1);
+    expect(await colors()).toEqual(["disabledForeground", "disabledForeground"]);
+    provider.setGroupExpanded("group:A/x y", true);
+    expect(await colors()).toEqual(["charts.red", "charts.red"]);
   });
 
   it("shows only the desk's groups and the open loose sessions, and counts the unread left out", async () => {

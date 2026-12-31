@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A collapsed group is drawn faded, name and folder icon, so the expanded ones stand out. Its color comes back when you expand it.
+
 ## 1.10.0
 
 - **Trees panel** (off until `sessionDesk.treesFile` is set): when a point of one conversation is resolved in another, a Markdown file can keep the map. The panel shows each trunk with its offshoots, their live state and what is still open; a click opens the conversation. The file is only read.

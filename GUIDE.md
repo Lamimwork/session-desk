@@ -16,7 +16,7 @@ Everything the [README](README.md) leaves out: each feature in detail, the setti
 **Keep it organized**
 - 📁 **Groups** with their own emoji and color, and **subgroups** inside them (right-click → New Subgroup…, or type `Parent/Child` in Set Group). Drag a session onto a group to move it; rename a group, drag a group header to reorder it among its siblings, or right-click → Move Group Into… to nest it.
 - 🗂️ **Desks**: named sets of groups, to see one area of work at a time. See [Desks](#desks).
-- 🔼 **Collapsed groups on top**: a group you collapse moves above the expanded ones, and a subgroup does the same inside its parent.
+- 🔼 **Collapsed groups on top**: a group you collapse moves above the expanded ones, and a subgroup does the same inside its parent. It is also drawn faded, and gets its color back when expanded.
 - 📂 **Open and closed apart**: each group lists its open sessions first; closed ones wait in a collapsed "Closed" section.
 - ◆ **In progress**: mark the sessions that still hold unfinished work (hover → circle icon, or right-click; several at once with a multi-selection). They stay in their group, marked with a ◆, a `[wip]` tag and a yellow dot at the left (a ring when closed), are never faded, never go into "Closed" or History even when closed, are never archived in bulk, and their group shows "◆ N wip".
 - 🗄️ **Archive** a session, or everything older than a date in one go. Archived sessions keep their name, group and color.

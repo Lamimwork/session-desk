@@ -67,6 +67,7 @@ export class SessionDecorations implements vscode.FileDecorationProvider {
     private readonly stores: SessionStores,
     private readonly liveStatuses: () => Map<string, LiveStatus> | undefined = () => undefined,
     private readonly now: () => number = () => Date.now(),
+    private readonly isCollapsed: (group: string) => boolean = () => false,
   ) {}
 
   /**
@@ -114,7 +115,9 @@ export class SessionDecorations implements vscode.FileDecorationProvider {
       return new vscode.FileDecoration(undefined, undefined, new vscode.ThemeColor("disabledForeground"));
     }
     if (kind === "group") {
-      const color = groupColor(decodeURIComponent(rest), this.stores);
+      const group = decodeURIComponent(rest);
+      // A collapsed group is put aside: faded, whatever its color. The color is back when it is expanded.
+      const color = this.isCollapsed(group) ? "disabledForeground" : groupColor(group, this.stores);
       if (color) return new vscode.FileDecoration(undefined, undefined, new vscode.ThemeColor(color));
     }
     return undefined;
