@@ -88,7 +88,7 @@ export function activate(context: vscode.ExtensionContext): void {
   void importLegacyState(context).then((done) => { if (done) provider.refresh(); }, () => undefined);
 
   // Label colors and the unread badge are drawn by a decoration provider.
-  const decorations = new SessionDecorations(stores, () => liveStatuses);
+  const decorations = new SessionDecorations(stores, () => liveStatuses, undefined, (g) => !provider.isGroupExpanded(g));
   const fadeTick = setInterval(() => decorations.refresh(), FADE_TICK_MS);
   context.subscriptions.push(
     vscode.window.registerFileDecorationProvider(decorations),

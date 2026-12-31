@@ -102,7 +102,7 @@ export class SessionsTreeProvider
   }
 
   /** Custom groups start expanded. */
-  private isGroupExpanded(path: string): boolean {
+  isGroupExpanded(path: string): boolean {
     return this.expansion.get(`group:${path}`) ?? true;
   }
 
@@ -242,7 +242,8 @@ export class SessionsTreeProvider
       item.contextValue = custom ? "customGroup" : "group";
       if (custom) {
         item.tooltip = found && (found.open.length || found.today) ? groupTooltip(node.label, tag, found.open, found.today) : node.label;
-        const color = groupColor(node.label, this.stores);
+        // Collapsed: grey like its name (decorations.ts).
+        const color = expanded ? groupColor(node.label, this.stores) : "disabledForeground";
         item.iconPath = new vscode.ThemeIcon(expanded ? "session-desk-folder-open" : "session-desk-folder", color ? new vscode.ThemeColor(color) : undefined);
         item.resourceUri = groupUri(node.label);
       }
