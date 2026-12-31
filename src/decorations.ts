@@ -17,6 +17,9 @@ export function closedSectionUri(name: string): vscode.Uri {
   return vscode.Uri.from({ scheme: SCHEME, path: `/closed/${encodeURIComponent(name)}` });
 }
 
+/** A collapsed group: a darker, colder grey than the sessions', so the two are not mistaken for each other. */
+export const COLLAPSED_COLOR = "sessionDesk.collapsedGroup";
+
 /**
  * Colors offered for groups. The first six are the theme's chart colors; the
  * rest are contributed in package.json (`contributes.colors`), so a theme can
@@ -117,7 +120,7 @@ export class SessionDecorations implements vscode.FileDecorationProvider {
     if (kind === "group") {
       const group = decodeURIComponent(rest);
       // A collapsed group is put aside: faded, whatever its color. The color is back when it is expanded.
-      const color = this.isCollapsed(group) ? "disabledForeground" : groupColor(group, this.stores);
+      const color = this.isCollapsed(group) ? COLLAPSED_COLOR : groupColor(group, this.stores);
       if (color) return new vscode.FileDecoration(undefined, undefined, new vscode.ThemeColor(color));
     }
     return undefined;

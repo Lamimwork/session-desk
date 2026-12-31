@@ -42,7 +42,8 @@
       { "id": "sessionDesk.violet", "description": "Group color: violet", "defaults": { "dark": "#9B6BFF", "light": "#5E2BD0", "highContrast": "#9B6BFF", "highContrastLight": "#5E2BD0" } },
       { "id": "sessionDesk.plum", "description": "Group color: plum", "defaults": { "dark": "#C77DAE", "light": "#80306A", "highContrast": "#C77DAE", "highContrastLight": "#80306A" } },
       { "id": "sessionDesk.slate", "description": "Group color: slate", "defaults": { "dark": "#8FA3B8", "light": "#4A6076", "highContrast": "#8FA3B8", "highContrastLight": "#4A6076" } },
-      { "id": "sessionDesk.gray", "description": "Group color: gray", "defaults": { "dark": "#A0A0A0", "light": "#616161", "highContrast": "#A0A0A0", "highContrastLight": "#616161" } }
+      { "id": "sessionDesk.gray", "description": "Group color: gray", "defaults": { "dark": "#A0A0A0", "light": "#616161", "highContrast": "#A0A0A0", "highContrastLight": "#616161" } },
+      { "id": "sessionDesk.collapsedGroup", "description": "Name and folder icon of a collapsed group", "defaults": { "dark": "#5B6579", "light": "#8A99B3", "highContrast": "#8A9CBD", "highContrastLight": "#5F6F8A" } }
     ],
     "configuration": {
       "title": "Session Desk",

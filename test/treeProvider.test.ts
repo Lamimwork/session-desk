@@ -21,7 +21,7 @@ vi.mock("vscode", () => {
 });
 
 import { SessionsTreeProvider } from "../src/treeProvider";
-import { SessionDecorations, GROUP_COLORS, groupUri, sessionUri } from "../src/decorations";
+import { SessionDecorations, COLLAPSED_COLOR, GROUP_COLORS, groupUri, sessionUri } from "../src/decorations";
 import * as S from "../src/sessionStores";
 import { DeskStore } from "../src/desks";
 import { NameStore } from "../src/nameStore";
@@ -78,7 +78,7 @@ describe("SessionsTreeProvider", () => {
     expect(await colors()).toEqual(["charts.red", "charts.red"]);
     provider.setGroupExpanded("group:A/x y", false);
     expect(sent).toBe(1);
-    expect(await colors()).toEqual(["disabledForeground", "disabledForeground"]);
+    expect(await colors()).toEqual([COLLAPSED_COLOR, COLLAPSED_COLOR]);
     provider.setGroupExpanded("group:A/x y", true);
     expect(await colors()).toEqual(["charts.red", "charts.red"]);
   });
@@ -135,9 +135,9 @@ describe("SessionsTreeProvider", () => {
     expect(look()).toMatchObject({ badge: "●", color: undefined });
   });
 
-  it("contributes every group color that is not one of the theme's", () => {
+  it("contributes the collapsed group's grey and every group color that is not one of the theme's", () => {
     const ids = JSON.parse(readFileSync("package.json", "utf8")).contributes.colors.map((c: { id: string }) => c.id);
-    expect(GROUP_COLORS.map((c) => c.value).filter((v) => !v.startsWith("charts."))).toEqual(ids);
+    expect([...GROUP_COLORS.map((c) => c.value).filter((v) => !v.startsWith("charts.")), COLLAPSED_COLOR]).toEqual(ids);
   });
 
   it("offers Mark as Read or Mark as Unread, never both", async () => {

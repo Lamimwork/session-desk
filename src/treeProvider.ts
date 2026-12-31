@@ -4,7 +4,7 @@ import { buildGroups, buildSections, byDate, unreadSessions, type Section } from
 import { TitleCache } from "./sessionScanner";
 import { formatRelative } from "./relativeTime";
 import { sessionLabel, groupLabel, groupColor } from "./display";
-import { sessionUri, groupUri, closedSectionUri } from "./decorations";
+import { COLLAPSED_COLOR, sessionUri, groupUri, closedSectionUri } from "./decorations";
 import type { SessionStores } from "./sessionStores";
 import { resolveDropAction, type DropTarget } from "./dropLogic";
 import type { LiveStatus } from "./liveStatus";
@@ -243,7 +243,7 @@ export class SessionsTreeProvider
       if (custom) {
         item.tooltip = found && (found.open.length || found.today) ? groupTooltip(node.label, tag, found.open, found.today) : node.label;
         // Collapsed: grey like its name (decorations.ts).
-        const color = expanded ? groupColor(node.label, this.stores) : "disabledForeground";
+        const color = expanded ? groupColor(node.label, this.stores) : COLLAPSED_COLOR;
         item.iconPath = new vscode.ThemeIcon(expanded ? "session-desk-folder-open" : "session-desk-folder", color ? new vscode.ThemeColor(color) : undefined);
         item.resourceUri = groupUri(node.label);
       }
